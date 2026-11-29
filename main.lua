@@ -1,21 +1,23 @@
 
 --[[
- MEGADIEGOOFICIAL HUB 7.2
+ MEGADIEGOOFICIAL HUB 7.5
  CREADOR: DIEGOTOPA865
  IA: DIEGOIA
  PLATAFORMA: ANDROID
- 30 PESTAÑAS / 123 AJUSTES
+ 32 PESTAÑAS / 123 AJUSTES
 ]]
 
 local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
 local UIS = game:GetService("UserInputService")
+local HttpService = game:GetService("HttpService")
 
 local Player = Players.LocalPlayer
 local PlayerGui = Player:WaitForChild("PlayerGui")
 
 local LOGO_ID = "rbxassetid://112543"
 local HOME_IMAGE_ID = "rbxassetid://225732"
+local API_URL = "https://diegoia-online.onrender.com/api/chat"
 
 local old = PlayerGui:FindFirstChild("MegaDiegoHub")
 if old then old:Destroy() end
@@ -47,6 +49,13 @@ local function Corner(obj,r)
     },obj)
 end
 
+local function Stroke(obj,color,thickness)
+    Create("UIStroke",{
+        Color=color or Cyan,
+        Thickness=thickness or 1
+    },obj)
+end
+
 -- ESTADO
 
 local Transparency = 0.12
@@ -54,8 +63,9 @@ local Compact = false
 local ShowHomeImage = true
 local ShowLogo = true
 local Animations = true
-local SelectedTheme = 1
+local Loading = false
 local ToggleStates = {}
+local CurrentPage = "Inicio"
 
 -- BOTON FLOTANTE
 
@@ -70,7 +80,7 @@ local Open = Create("TextButton",{
 },Gui)
 
 Corner(Open,100)
-Create("UIStroke",{Color=Cyan,Thickness=2},Open)
+Stroke(Open,Cyan,2)
 
 -- VENTANA
 
@@ -84,7 +94,7 @@ local Main = Create("Frame",{
 },Gui)
 
 Corner(Main,16)
-Create("UIStroke",{Color=Cyan,Thickness=2},Main)
+Stroke(Main,Cyan,2)
 
 Create("UISizeConstraint",{
     MinSize=Vector2.new(290,300),
@@ -124,7 +134,7 @@ Create("TextLabel",{
     Size=UDim2.new(0.4,0,0,22),
     Position=UDim2.new(0,65,0,36),
     BackgroundTransparency=1,
-    Text="HUB 7.2 • DIEGOTOPA865",
+    Text="HUB 7.5 • DIEGOTOPA865",
     TextColor3=White,
     TextSize=11,
     Font=Enum.Font.GothamBold,
@@ -202,7 +212,7 @@ Create("UIPadding",{
     PaddingBottom=UDim.new(0,15)
 },Content)
 
--- 30 PESTAÑAS
+-- PESTAÑAS
 
 local Pages = {
     "Inicio",
@@ -234,11 +244,12 @@ local Pages = {
     "Sonido",
     "Accesibilidad",
     "Acerca de",
+    "DIEGOIA CHAT",
+    "JUEGOS",
     "Salir"
 }
 
--- 123 AJUSTES DISTRIBUIDOS ENTRE 30 PESTAÑAS
--- 4 ajustes por pestaña y 7 en la última.
+-- 123 AJUSTES ORIGINALES
 
 local Categories = {
     {"Activar panel","Mostrar información","Notificaciones","Confirmación"},
@@ -274,7 +285,8 @@ local Categories = {
 }
 
 local Buttons = {}
-local CurrentPage = "Inicio"
+
+-- FUNCIONES DE INTERFAZ
 
 local function ClearContent()
     for _,obj in ipairs(Content:GetChildren()) do
@@ -308,13 +320,12 @@ local function ActionButton(text,callback)
         TextSize=13,
         Font=Enum.Font.GothamBold
     },Content)
+
     Corner(b,9)
-    Create("UIStroke",{Color=Cyan,Thickness=1},b)
+    Stroke(b,Cyan,1)
     b.MouseButton1Click:Connect(callback)
     return b
 end
-
--- INTERRUPTORES
 
 local function Toggle(name,key,callback)
     local state=ToggleStates[key]
@@ -330,7 +341,7 @@ local function Toggle(name,key,callback)
     },Content)
 
     Corner(b,8)
-    Create("UIStroke",{Color=Cyan,Thickness=1},b)
+    Stroke(b,Cyan,1)
 
     b.MouseButton1Click:Connect(function()
         state=not state
@@ -342,7 +353,297 @@ local function Toggle(name,key,callback)
             callback(state)
         end
     end)
+
+    return b
 end
+
+-- CHAT DIEGOIA
+
+local function SendToDiegoIA(message)
+    local httpRequest = request or http_request
+    if not httpRequest and syn then
+        httpRequest = syn.request
+    end
+
+    if not httpRequest then
+        return nil,"Este ejecutor no permite solicitudes HTTP."
+    end
+
+    local success,response=pcall(function()
+        return httpRequest({
+            Url=API_URL,
+            Method="POST",
+            Headers={
+                ["Content-Type"]="application/json"
+            },
+            Body=HttpService:JSONEncode({
+                message=message
+            })
+        })
+    end)
+
+    if not success then
+        return nil,tostring(response)
+    end
+
+    local status=response.StatusCode or 0
+    if response.Success==false or status<200 or status>=300 then
+        return nil,"Error HTTP: "..tostring(status)
+    end
+
+    local decodedSuccess,data=pcall(function()
+        return HttpService:JSONDecode(response.Body)
+    end)
+
+    if not decodedSuccess or type(data)~="table" then
+        return nil,"Respuesta del servidor no válida."
+    end
+
+    local answer=data.reply or data.response or data.message
+
+    if type(answer)~="string" then
+        return nil,"El servidor no devolvió reply, response o message."
+    end
+
+    return answer
+end
+
+local function ShowChat()
+    Label("🤖 DIEGOIA - ASISTENTE",35)
+    Label("Conectado a tu servidor de chat.",35)
+
+    local ChatBox=Create("ScrollingFrame",{
+        Size=UDim2.new(1,-5,0,250),
+        BackgroundColor3=Color3.fromRGB(3,25,65),
+        BorderSizePixel=0,
+        ScrollBarThickness=4,
+        ScrollBarImageColor3=Cyan,
+        CanvasSize=UDim2.new(0,0,0,0),
+        AutomaticCanvasSize=Enum.AutomaticSize.Y
+    },Content)
+
+    Corner(ChatBox,10)
+
+    Create("UIListLayout",{
+        Padding=UDim.new(0,7),
+        SortOrder=Enum.SortOrder.LayoutOrder
+    },ChatBox)
+
+    Create("UIPadding",{
+        PaddingTop=UDim.new(0,8),
+        PaddingLeft=UDim.new(0,8),
+        PaddingRight=UDim.new(0,8),
+        PaddingBottom=UDim.new(0,8)
+    },ChatBox)
+
+    local function AddMessage(author,message)
+        local label=Create("TextLabel",{
+            Size=UDim2.new(1,-5,0,0),
+            AutomaticSize=Enum.AutomaticSize.Y,
+            BackgroundColor3=Dark,
+            Text=author..": "..tostring(message),
+            TextColor3=White,
+            TextSize=13,
+            Font=Enum.Font.Gotham,
+            TextWrapped=true,
+            TextXAlignment=Enum.TextXAlignment.Left,
+            TextYAlignment=Enum.TextYAlignment.Center
+        },ChatBox)
+
+        Corner(label,8)
+
+        Create("UIPadding",{
+            PaddingTop=UDim.new(0,7),
+            PaddingBottom=UDim.new(0,7),
+            PaddingLeft=UDim.new(0,7),
+            PaddingRight=UDim.new(0,7)
+        },label)
+
+        task.defer(function()
+            ChatBox.CanvasPosition=Vector2.new(
+                0,ChatBox.AbsoluteCanvasSize.Y
+            )
+        end)
+
+        return label
+    end
+
+    AddMessage("DIEGOIA","¡Hola! Soy DIEGOIA. ¿En qué puedo ayudarte?")
+
+    local MessageBox=Create("TextBox",{
+        Size=UDim2.new(1,-5,0,45),
+        BackgroundColor3=Color3.fromRGB(5,35,80),
+        Text="",
+        PlaceholderText="Escribe tu mensaje...",
+        PlaceholderColor3=Cyan,
+        TextColor3=White,
+        TextSize=14,
+        Font=Enum.Font.Gotham,
+        ClearTextOnFocus=false
+    },Content)
+
+    Corner(MessageBox,9)
+
+    local Sending=false
+
+    ActionButton("ENVIAR MENSAJE",function()
+        if Sending then return end
+
+        local message=MessageBox.Text
+        if message=="" then return end
+
+        Sending=true
+        MessageBox.Text=""
+
+        AddMessage("TÚ",message)
+        local waiting=AddMessage("DIEGOIA","Escribiendo...")
+
+        task.spawn(function()
+            local answer,err=SendToDiegoIA(message)
+
+            if waiting and waiting.Parent then
+                waiting:Destroy()
+            end
+
+            if answer then
+                AddMessage("DIEGOIA",answer)
+            else
+                AddMessage("ERROR",err)
+            end
+
+            Sending=false
+        end)
+    end)
+
+    Label("Servidor: diegoia-online.onrender.com",35)
+end
+
+-- LISTA DE JUEGOS
+
+local Games = {
+    "Brookhaven 🏡RP",
+    "Blox Fruits",
+    "Adopt Me!",
+    "Grow a Garden",
+    "Murder Mystery 2",
+    "RIVALS",
+    "DOORS",
+    "Dress To Impress",
+    "Blade Ball",
+    "Natural Disaster Survival"
+}
+
+local function ShowGames()
+    Label("JUEGOS POPULARES",35)
+    Label("Lista orientativa; el orden puede cambiar.",35)
+
+    local Search=Create("TextBox",{
+        Size=UDim2.new(1,-5,0,42),
+        BackgroundColor3=Dark,
+        Text="",
+        PlaceholderText="Buscar juego...",
+        TextColor3=White,
+        PlaceholderColor3=Cyan,
+        TextSize=14,
+        ClearTextOnFocus=false
+    },Content)
+
+    Corner(Search,8)
+    Stroke(Search,Cyan,1)
+
+    local Results=Create("Frame",{
+        Size=UDim2.new(1,-5,0,0),
+        BackgroundTransparency=1,
+        AutomaticSize=Enum.AutomaticSize.Y
+    },Content)
+
+    Create("UIListLayout",{
+        Padding=UDim.new(0,6),
+        SortOrder=Enum.SortOrder.LayoutOrder
+    },Results)
+
+    local function RefreshGames()
+        for _,v in ipairs(Results:GetChildren()) do
+            if v:IsA("TextButton") then
+                v:Destroy()
+            end
+        end
+
+        for _,gameName in ipairs(Games) do
+            if Search.Text=="" or string.find(
+                string.lower(gameName),
+                string.lower(Search.Text),
+                1,true
+            ) then
+                local b=Create("TextButton",{
+                    Size=UDim2.new(1,0,0,40),
+                    BackgroundColor3=Dark,
+                    Text=gameName,
+                    TextColor3=White,
+                    TextSize=13,
+                    Font=Enum.Font.GothamBold
+                },Results)
+
+                Corner(b,8)
+                Stroke(b,Blue,1)
+            end
+        end
+    end
+
+    Search:GetPropertyChangedSignal("Text"):Connect(RefreshGames)
+    RefreshGames()
+
+    Label("JUEGO ACTUAL",30)
+    Label("Nombre: "..game.Name,35)
+    Label("PlaceId: "..tostring(game.PlaceId),35)
+end
+
+-- BARRA DE CARGA
+
+local function ShowLoading()
+    Label("CARGA DEL HUB",35)
+    Label("Progreso de 0% a 100%.",30)
+
+    local Background=Create("Frame",{
+        Size=UDim2.new(1,-5,0,25),
+        BackgroundColor3=Color3.fromRGB(1,8,25),
+        BorderSizePixel=0
+    },Content)
+
+    Corner(Background,8)
+
+    local Fill=Create("Frame",{
+        Size=UDim2.new(0,0,1,0),
+        BackgroundColor3=Cyan,
+        BorderSizePixel=0
+    },Background)
+
+    Corner(Fill,8)
+
+    local Percent=Label("0%",30)
+    local Status=Label("Esperando...",30)
+
+    ActionButton("INICIAR CARGA",function()
+        if Loading then return end
+        Loading=true
+
+        task.spawn(function()
+            for i=0,100 do
+                if not Gui.Parent then break end
+
+                Fill.Size=UDim2.new(i/100,0,1,0)
+                Percent.Text=tostring(i).."%"
+                Status.Text=(i==100) and "Carga terminada." or "Cargando..."
+
+                task.wait(0.1)
+            end
+
+            Loading=false
+        end)
+    end)
+end
+
+-- PÁGINAS
 
 local function ShowPage(name)
     CurrentPage=name
@@ -351,11 +652,11 @@ local function ShowPage(name)
     Label(string.upper(name),38)
 
     if name=="Inicio" then
-        Label("BIENVENIDO A MEGADIEGOOFICIAL HUB 7.2",45)
+        Label("BIENVENIDO A MEGADIEGOOFICIAL HUB 7.5",45)
 
         if ShowHomeImage then
             Create("ImageLabel",{
-                Size=UDim2.new(1,-5,0,240),
+                Size=UDim2.new(1,-5,0,220),
                 BackgroundColor3=Dark,
                 BackgroundTransparency=0,
                 Image=HOME_IMAGE_ID,
@@ -363,19 +664,31 @@ local function ShowPage(name)
             },Content)
         end
 
-        Label("CREADOR: DIEGOTOPA865\nIA: DIEGOIA\nPLATAFORMA: ANDROID\n30 PESTAÑAS • 123 AJUSTES",90)
+        Label(
+            "CREADOR: DIEGOTOPA865\nIA: DIEGOIA\nPLATAFORMA: ANDROID\n32 PESTAÑAS • 123 AJUSTES",
+            90
+        )
 
         ActionButton("ABRIR AJUSTES",function()
             ShowPage("Ajustes")
         end)
 
-    elseif name=="Ajustes" then
+        ActionButton("ABRIR DIEGOIA CHAT",function()
+            ShowPage("DIEGOIA CHAT")
+        end)
 
+        ActionButton("VER JUEGOS",function()
+            ShowPage("JUEGOS")
+        end)
+
+    elseif name=="Ajustes" then
         Label("CONFIGURACIÓN GENERAL",35)
 
         ActionButton("Transparencia: "..math.floor(Transparency*100).."%",function()
             Transparency=Transparency+0.10
-            if Transparency>0.70 then Transparency=0 end
+            if Transparency>0.70 then
+                Transparency=0
+            end
             Main.BackgroundTransparency=Transparency
             ShowPage(name)
         end)
@@ -403,19 +716,22 @@ local function ShowPage(name)
         end)
 
     elseif name=="Temas" then
-
         ActionButton("AZUL NEÓN + NEGRO",function()
             Main.BackgroundColor3=Dark
             Top.BackgroundColor3=Blue
         end)
 
-        ActionButton("Restablecer colores",function()
+        ActionButton("TEMA OSCURO",function()
+            Main.BackgroundColor3=Color3.fromRGB(0,0,0)
+            Top.BackgroundColor3=Color3.fromRGB(15,15,25)
+        end)
+
+        ActionButton("RESTABLECER TEMA",function()
             Main.BackgroundColor3=Dark
             Top.BackgroundColor3=Blue
         end)
 
     elseif name=="Interfaz" or name=="Pantalla" then
-
         Toggle("Mostrar logo","logo",function(v)
             ShowLogo=v
             Logo.Visible=v
@@ -423,150 +739,29 @@ local function ShowPage(name)
 
         Toggle("Mostrar imagen de inicio","homeimage",function(v)
             ShowHomeImage=v
-            if CurrentPage=="Inicio" then ShowPage("Inicio") end
+            if CurrentPage=="Inicio" then
+                ShowPage("Inicio")
+            end
         end)
 
     elseif name=="Animaciones" then
-
         Toggle("Animaciones de interfaz","animations",function(v)
             Animations=v
         end)
 
-    elseif name=="Salir" then
+    elseif name=="Cargar" then
+        ShowLoading()
 
-        ActionButton("CERRAR HUB",function()
-            Main.Visible=false
-        end)
+    elseif name=="DIEGOIA CHAT" then
+        ShowChat()
 
-        ActionButton("VOLVER A INICIO",function()
-            ShowPage("Inicio")
-        end)
+    elseif name=="JUEGOS" then
+        ShowGames()
 
-    else
-        Label("Configuración de "..name..".",45)
-    end
+    elseif name=="Información" or name=="Acerca de" then
+        Label("MEGADIEGOOFICIAL HUB 7.5",35)
 
-    -- AJUSTES DE CADA PESTAÑA
-
-    local index=table.find(Pages,name)
-
-    if index and Categories[index] then
-        Label("AJUSTES DE "..string.upper(name),35)
-
-        for i,setting in ipairs(Categories[index]) do
-            local key=name.."_"..i
-
-            local callback=nil
-
-            if setting=="Mostrar logo" then
-                callback=function(v)
-                    ShowLogo=v
-                    Logo.Visible=v
-                end
-            elseif setting=="Mostrar imagen" then
-                callback=function(v)
-                    ShowHomeImage=v
-                    if CurrentPage=="Inicio" then
-                        ShowPage("Inicio")
-                    end
-                end
-            elseif setting=="Activar animaciones" then
-                callback=function(v)
-                    Animations=v
-                end
-            end
-
-            Toggle(setting,key,callback)
-        end
-    end
-
-    for _,b in ipairs(Buttons) do
-        b.BackgroundColor3=(b.Text==name) and Blue or Dark
-    end
-
-    Content.CanvasPosition=Vector2.new(0,0)
-end
-
--- CREAR MENU
-
-for i,name in ipairs(Pages) do
-    local b=Create("TextButton",{
-        Size=UDim2.new(1,0,0,43),
-        BackgroundColor3=Dark,
-        BackgroundTransparency=0.08,
-        Text=name,
-        TextColor3=White,
-        TextSize=13,
-        Font=Enum.Font.GothamBold,
-        LayoutOrder=i
-    },Side)
-
-    Corner(b,9)
-    Create("UIStroke",{Color=Blue,Thickness=1},b)
-
-    table.insert(Buttons,b)
-
-    b.MouseButton1Click:Connect(function()
-        ShowPage(name)
-    end)
-end
-
--- ABRIR Y CERRAR
-
-Open.MouseButton1Click:Connect(function()
-    Main.Visible=not Main.Visible
-end)
-
-Min.MouseButton1Click:Connect(function()
-    Main.Visible=false
-end)
-
-Close.MouseButton1Click:Connect(function()
-    Main.Visible=false
-end)
-
--- MOVER VENTANA CON EL DEDO
-
-local dragging=false
-local dragStart
-local startPosition
-local activeInput
-
-Top.InputBegan:Connect(function(input)
-    if input.UserInputType==Enum.UserInputType.Touch
-    or input.UserInputType==Enum.UserInputType.MouseButton1 then
-        dragging=true
-        dragStart=input.Position
-        startPosition=Main.Position
-        activeInput=input
-    end
-end)
-
-UIS.InputChanged:Connect(function(input)
-    if dragging and (
-        input.UserInputType==Enum.UserInputType.Touch
-        or input.UserInputType==Enum.UserInputType.MouseMovement
-    ) then
-        local delta=input.Position-dragStart
-
-        Main.Position=UDim2.new(
-            startPosition.X.Scale,
-            startPosition.X.Offset+delta.X,
-            startPosition.Y.Scale,
-            startPosition.Y.Offset+delta.Y
-        )
-    end
-end)
-
-UIS.InputEnded:Connect(function(input)
-    if input==activeInput then
-        dragging=false
-        activeInput=nil
-    end
-end)
-
--- INICIO
-
-ShowPage("Inicio")
-
-print("MEGADIEGOOFICIAL HUB 7.2 CARGADO")
+mostrarInicio()
+        
+Label("CREADOR: DIEGOTOPA865",30)
+        Label(
