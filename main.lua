@@ -49,4 +49,16 @@ local ok, errorEjecucion = pcall(funcion)
 
 if not ok then
     warn("ERROR AL EJECUTAR: " .. tostring(errorEjecucion))
+endlocal url = "https://raw.githubusercontent.com/diegochavarriatrejo-dot/MegaDiegoficial-Hub/main/main.lua"
+
+local success, result = pcall(function()
+    local source = game:HttpGet(url)
+    assert(#source > 0, "El archivo está vacío")
+    local scriptFunction = loadstring(source)
+    assert(scriptFunction, "Error al compilar Lua")
+    scriptFunction()
+end)
+
+if not success then
+    warn("ERROR MEGADIEGOOFICIAL: " .. tostring(result))
 end
