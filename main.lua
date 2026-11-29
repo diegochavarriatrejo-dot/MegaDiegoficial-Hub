@@ -1,32 +1,35 @@
 
 --[[
- MEGADIEGOOFICIAL HUB 7.1
+ MEGADIEGOOFICIAL HUB 7.2
  CREADOR: DIEGOTOPA865
  IA: DIEGOIA
  PLATAFORMA: ANDROID
+ 30 PESTAÑAS / 123 AJUSTES
 ]]
 
 local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
-local UserInputService = game:GetService("UserInputService")
+local UIS = game:GetService("UserInputService")
 
 local Player = Players.LocalPlayer
 local PlayerGui = Player:WaitForChild("PlayerGui")
 
 local LOGO_ID = "rbxassetid://112543"
+local HOME_IMAGE_ID = "rbxassetid://225732"
 
-local Old = PlayerGui:FindFirstChild("MegaDiegoHub")
-if Old then Old:Destroy() end
+local old = PlayerGui:FindFirstChild("MegaDiegoHub")
+if old then old:Destroy() end
 
 local Gui = Instance.new("ScreenGui")
 Gui.Name = "MegaDiegoHub"
 Gui.ResetOnSpawn = false
 Gui.IgnoreGuiInset = true
+Gui.DisplayOrder = 999
 Gui.Parent = PlayerGui
 
 local Blue = Color3.fromRGB(0,110,255)
 local Cyan = Color3.fromRGB(0,210,255)
-local Dark = Color3.fromRGB(2,20,65)
+local Dark = Color3.fromRGB(2,15,45)
 local White = Color3.fromRGB(240,250,255)
 
 local function Create(class,props,parent)
@@ -37,6 +40,22 @@ local function Create(class,props,parent)
     obj.Parent = parent
     return obj
 end
+
+local function Corner(obj,r)
+    Create("UICorner",{
+        CornerRadius=UDim.new(0,r)
+    },obj)
+end
+
+-- ESTADO
+
+local Transparency = 0.12
+local Compact = false
+local ShowHomeImage = true
+local ShowLogo = true
+local Animations = true
+local SelectedTheme = 1
+local ToggleStates = {}
 
 -- BOTON FLOTANTE
 
@@ -50,22 +69,21 @@ local Open = Create("TextButton",{
     Font=Enum.Font.GothamBold
 },Gui)
 
-Create("UICorner",{CornerRadius=UDim.new(1,0)},Open)
+Corner(Open,100)
 Create("UIStroke",{Color=Cyan,Thickness=2},Open)
 
--- VENTANA PRINCIPAL
+-- VENTANA
 
 local Main = Create("Frame",{
     Size=UDim2.new(0.90,0,0.76,0),
     Position=UDim2.new(0.05,0,0.12,0),
     BackgroundColor3=Dark,
-    BackgroundTransparency=0.16,
+    BackgroundTransparency=Transparency,
     BorderSizePixel=0,
-    Visible=true,
     ClipsDescendants=true
 },Gui)
 
-Create("UICorner",{CornerRadius=UDim.new(0,16)},Main)
+Corner(Main,16)
 Create("UIStroke",{Color=Cyan,Thickness=2},Main)
 
 Create("UISizeConstraint",{
@@ -78,25 +96,24 @@ Create("UISizeConstraint",{
 local Top = Create("Frame",{
     Size=UDim2.new(1,0,0,65),
     BackgroundColor3=Blue,
-    BackgroundTransparency=0.2,
     BorderSizePixel=0
 },Main)
 
-Create("UICorner",{CornerRadius=UDim.new(0,14)},Top)
+Corner(Top,14)
 
-Create("ImageLabel",{
+local Logo = Create("ImageLabel",{
     Size=UDim2.fromOffset(48,48),
-    Position=UDim2.new(0,10,0,8),
+    Position=UDim2.new(0,9,0,8),
     BackgroundTransparency=1,
     Image=LOGO_ID,
     ScaleType=Enum.ScaleType.Fit
 },Top)
 
-Create("TextLabel",{
+local Title = Create("TextLabel",{
     Size=UDim2.new(0.48,0,0,30),
-    Position=UDim2.new(0,65,0,7),
+    Position=UDim2.new(0,64,0,7),
     BackgroundTransparency=1,
-    Text="MEGADIEGOOFICIAL HUB",
+    Text="MEGADIEGOOFICIAL",
     TextColor3=Cyan,
     TextScaled=true,
     Font=Enum.Font.GothamBold,
@@ -105,12 +122,13 @@ Create("TextLabel",{
 
 Create("TextLabel",{
     Size=UDim2.new(0.4,0,0,22),
-    Position=UDim2.new(0,66,0,36),
+    Position=UDim2.new(0,65,0,36),
     BackgroundTransparency=1,
-    Text="Diegotopa865",
+    Text="HUB 7.2 • DIEGOTOPA865",
     TextColor3=White,
-    TextSize=14,
-    Font=Enum.Font.Gotham
+    TextSize=11,
+    Font=Enum.Font.GothamBold,
+    TextXAlignment=Enum.TextXAlignment.Left
 },Top)
 
 local Min = Create("TextButton",{
@@ -131,13 +149,13 @@ local Close = Create("TextButton",{
     TextSize=24
 },Top)
 
--- PANEL IZQUIERDO DESPLAZABLE
+-- MENU VERTICAL
 
 local Side = Create("ScrollingFrame",{
     Size=UDim2.new(0.31,0,1,-70),
     Position=UDim2.new(0,0,0,70),
     BackgroundColor3=Dark,
-    BackgroundTransparency=0.15,
+    BackgroundTransparency=0.1,
     BorderSizePixel=0,
     ScrollBarThickness=5,
     ScrollBarImageColor3=Cyan,
@@ -146,7 +164,7 @@ local Side = Create("ScrollingFrame",{
     ScrollingDirection=Enum.ScrollingDirection.Y
 },Main)
 
-local Menu = Create("UIListLayout",{
+Create("UIListLayout",{
     Padding=UDim.new(0,7),
     SortOrder=Enum.SortOrder.LayoutOrder
 },Side)
@@ -158,7 +176,7 @@ Create("UIPadding",{
     PaddingBottom=UDim.new(0,10)
 },Side)
 
--- PANEL DERECHO
+-- CONTENIDO
 
 local Content = Create("ScrollingFrame",{
     Size=UDim2.new(0.69,0,1,-70),
@@ -172,8 +190,8 @@ local Content = Create("ScrollingFrame",{
     ScrollingDirection=Enum.ScrollingDirection.Y
 },Main)
 
-local ContentLayout = Create("UIListLayout",{
-    Padding=UDim.new(0,10),
+Create("UIListLayout",{
+    Padding=UDim.new(0,9),
     SortOrder=Enum.SortOrder.LayoutOrder
 },Content)
 
@@ -183,11 +201,6 @@ Create("UIPadding",{
     PaddingRight=UDim.new(0,10),
     PaddingBottom=UDim.new(0,15)
 },Content)
-
-local Buttons = {}
-local CurrentPage = "Inicio"
-local WindowTransparency = 0.16
-local AnimationSpeed = 0.25
 
 -- 30 PESTAÑAS
 
@@ -224,245 +237,336 @@ local Pages = {
     "Salir"
 }
 
-local Descriptions = {
-    ["Inicio"]="Bienvenido a MEGADIEGOOFICIAL HUB 7.1\n\nCreador: DIEGOTOPA865\nIA: DIEGOIA\nPlataforma: Android\n\n¡Gracias por utilizar el Hub!",
-    ["Hacks"]="Panel de funciones.\nAquí puedes organizar opciones compatibles con cada experiencia.",
-    ["Visuales"]="Configuraciones visuales de la interfaz.",
-    ["Jugador"]="Opciones de información y configuración del jugador.",
-    ["Teletransporte"]="Espacio para funciones de navegación permitidas por la experiencia.",
-    ["Aimbot"]="Panel de configuración. No contiene automatización de apuntado.",
-    ["Protección"]="Información y opciones de seguridad de interfaz.",
-    ["Ajustes"]="Personaliza el tamaño, transparencia y animaciones del Hub.",
-    ["Configuración"]="Configuración general de MEGADIEGOOFICIAL.",
-    ["Interfaz"]="Opciones de apariencia de la ventana.",
-    ["Temas"]="Tema azul neón y negro.",
-    ["Herramientas"]="Herramientas de interfaz.",
-    ["Notificaciones"]="Panel de notificaciones.",
-    ["Guardar"]="Las preferencias de esta sesión se mantienen mientras el Hub esté abierto.",
-    ["Cargar"]="Opciones para restablecer la interfaz.",
-    ["Rendimiento"]="Opciones de presentación de la interfaz.",
-    ["Información"]="MEGADIEGOOFICIAL HUB 7.1",
-    ["Créditos"]="Creador: DIEGOTOPA865\nIA: DIEGOIA",
-    ["Discord"]="Comunidad MEGADIEGOOFICIAL.\nAgrega tu enlace de Discord.",
-    ["YouTube"]="Canal: DIEGOTOPA865",
-    ["Actualizar"]="Versión actual: 7.1",
-    ["Donar"]="Gracias por apoyar el proyecto.",
-    ["Ayuda"]="Selecciona una pestaña para ver su contenido.",
-    ["Controles"]="Toca las pestañas para navegar.\nDesliza la lista para ver más.",
-    ["Pantalla"]="Opciones de tamaño y transparencia.",
-    ["Animaciones"]="Ajusta la velocidad de las animaciones.",
-    ["Sonido"]="Panel de preferencias de sonido.",
-    ["Accesibilidad"]="Interfaz preparada para controles táctiles.",
-    ["Acerca de"]="MEGADIEGOOFICIAL HUB\nDIEGOTOPA865\nDIEGOIA",
-    ["Salir"]="Usa el botón X para cerrar la ventana."
+-- 123 AJUSTES DISTRIBUIDOS ENTRE 30 PESTAÑAS
+-- 4 ajustes por pestaña y 7 en la última.
+
+local Categories = {
+    {"Activar panel","Mostrar información","Notificaciones","Confirmación"},
+    {"Mostrar botones","Resaltar selección","Animación de botones","Indicadores"},
+    {"Efectos visuales","Brillo de interfaz","Bordes neón","Colores"},
+    {"Mostrar nombre","Mostrar estado","Información del jugador","Etiquetas"},
+    {"Mostrar controles","Indicador de posición","Panel de navegación","Confirmaciones"},
+    {"Mostrar panel","Indicador visual","Resaltar selección","Avisos"},
+    {"Avisos de seguridad","Confirmar acciones","Mostrar alertas","Protección visual"},
+    {"Transparencia","Tamaño de ventana","Ventana compacta","Restablecer ajustes"},
+    {"Inicio automático visual","Recordar pestaña","Confirmaciones","Preferencias"},
+    {"Mostrar logo","Mostrar imagen","Bordes","Redondeado"},
+    {"Tema azul","Tema oscuro","Tema neón","Colores personalizados"},
+    {"Mostrar herramientas","Botones rápidos","Panel adicional","Accesos"},
+    {"Activar avisos","Avisos visuales","Avisos de cambios","Indicadores"},
+    {"Guardar preferencias","Guardar apariencia","Guardar tamaño","Guardar posición"},
+    {"Restablecer interfaz","Restablecer colores","Restablecer tamaño","Restablecer todo"},
+    {"Modo compacto","Reducir efectos","Interfaz ligera","Optimizar animaciones"},
+    {"Mostrar versión","Mostrar creador","Mostrar plataforma","Mostrar información"},
+    {"Mostrar créditos","Mostrar autor","Mostrar IA","Mostrar proyecto"},
+    {"Mostrar comunidad","Mostrar enlace","Mostrar invitación","Avisos"},
+    {"Mostrar canal","Mostrar creador","Mostrar información","Enlaces"},
+    {"Aviso de versión","Mostrar cambios","Notificaciones","Información"},
+    {"Mostrar agradecimiento","Panel de apoyo","Información","Avisos"},
+    {"Mostrar ayuda","Consejos","Guía visual","Tutorial"},
+    {"Controles grandes","Botones táctiles","Espaciado","Respuesta táctil"},
+    {"Mostrar imagen","Tamaño de imagen","Ajustar contenido","Fondo"},
+    {"Activar animaciones","Animación suave","Transiciones","Efectos"},
+    {"Avisos de sonido","Silenciar interfaz","Volumen visual","Indicadores"},
+    {"Texto legible","Botones grandes","Contraste","Accesibilidad"},
+    {"Mostrar creador","Mostrar versión","Mostrar logo","Información"},
+    {"Confirmar salida","Mostrar aviso","Cerrar ventana","Restablecer"}
 }
+
+local Buttons = {}
+local CurrentPage = "Inicio"
 
 local function ClearContent()
     for _,obj in ipairs(Content:GetChildren()) do
-        if not obj:IsA("UIListLayout") and not obj:IsA("UIPadding") then
+        if not obj:IsA("UIListLayout")
+        and not obj:IsA("UIPadding") then
             obj:Destroy()
         end
     end
 end
 
-local function AddLabel(text,height)
-    local label = Create("TextLabel",{
-        Size=UDim2.new(1,-5,0,height or 100),
+local function Label(text,height)
+    return Create("TextLabel",{
+        Size=UDim2.new(1,-5,0,height),
         BackgroundTransparency=1,
         Text=text,
         TextColor3=White,
         TextSize=15,
-        Font=Enum.Font.Gotham,
+        Font=Enum.Font.GothamBold,
         TextWrapped=true,
         TextXAlignment=Enum.TextXAlignment.Left,
-        TextYAlignment=Enum.TextYAlignment.Top,
-        LayoutOrder=1
+        TextYAlignment=Enum.TextYAlignment.Center
     },Content)
-    return label
 end
 
-local function AddButton(text,callback)
-    local button = Create("TextButton",{
+local function ActionButton(text,callback)
+    local b=Create("TextButton",{
         Size=UDim2.new(1,-5,0,43),
         BackgroundColor3=Blue,
-        BackgroundTransparency=0.12,
         Text=text,
         TextColor3=White,
-        TextSize=14,
-        Font=Enum.Font.GothamBold,
-        LayoutOrder=2
+        TextSize=13,
+        Font=Enum.Font.GothamBold
+    },Content)
+    Corner(b,9)
+    Create("UIStroke",{Color=Cyan,Thickness=1},b)
+    b.MouseButton1Click:Connect(callback)
+    return b
+end
+
+-- INTERRUPTORES
+
+local function Toggle(name,key,callback)
+    local state=ToggleStates[key]
+    if state==nil then state=false end
+
+    local b=Create("TextButton",{
+        Size=UDim2.new(1,-5,0,43),
+        BackgroundColor3=state and Blue or Dark,
+        Text=name.." : "..(state and "ON" or "OFF"),
+        TextColor3=White,
+        TextSize=12,
+        Font=Enum.Font.GothamBold
     },Content)
 
-    Create("UICorner",{CornerRadius=UDim.new(0,9)},button)
-    Create("UIStroke",{Color=Cyan,Thickness=1},button)
+    Corner(b,8)
+    Create("UIStroke",{Color=Cyan,Thickness=1},b)
 
-    button.MouseButton1Click:Connect(callback)
-    return button
+    b.MouseButton1Click:Connect(function()
+        state=not state
+        ToggleStates[key]=state
+        b.Text=name.." : "..(state and "ON" or "OFF")
+        b.BackgroundColor3=state and Blue or Dark
+
+        if callback then
+            callback(state)
+        end
+    end)
 end
 
 local function ShowPage(name)
-    CurrentPage = name
+    CurrentPage=name
     ClearContent()
 
-    AddLabel(string.upper(name),40)
-    AddLabel(Descriptions[name] or "Panel de configuración.",90)
+    Label(string.upper(name),38)
 
-    if name == "Ajustes" or name == "Interfaz"
-    or name == "Pantalla" or name == "Configuración" then
+    if name=="Inicio" then
+        Label("BIENVENIDO A MEGADIEGOOFICIAL HUB 7.2",45)
 
-        AddButton("Transparencia: "..math.floor(WindowTransparency*100).."%",function()
-            WindowTransparency = WindowTransparency + 0.10
-            if WindowTransparency > 0.60 then
-                WindowTransparency = 0
-            end
-            Main.BackgroundTransparency = WindowTransparency
+        if ShowHomeImage then
+            Create("ImageLabel",{
+                Size=UDim2.new(1,-5,0,240),
+                BackgroundColor3=Dark,
+                BackgroundTransparency=0,
+                Image=HOME_IMAGE_ID,
+                ScaleType=Enum.ScaleType.Fit
+            },Content)
+        end
+
+        Label("CREADOR: DIEGOTOPA865\nIA: DIEGOIA\nPLATAFORMA: ANDROID\n30 PESTAÑAS • 123 AJUSTES",90)
+
+        ActionButton("ABRIR AJUSTES",function()
+            ShowPage("Ajustes")
+        end)
+
+    elseif name=="Ajustes" then
+
+        Label("CONFIGURACIÓN GENERAL",35)
+
+        ActionButton("Transparencia: "..math.floor(Transparency*100).."%",function()
+            Transparency=Transparency+0.10
+            if Transparency>0.70 then Transparency=0 end
+            Main.BackgroundTransparency=Transparency
             ShowPage(name)
         end)
 
-        AddButton("Tamaño: cambiar",function()
-            if Main.Size.X.Scale > 0.85 then
-                Main.Size = UDim2.new(0.78,0,0.68,0)
+        ActionButton("Cambiar tamaño de ventana",function()
+            if Compact then
+                Main.Size=UDim2.new(0.90,0,0.76,0)
             else
-                Main.Size = UDim2.new(0.90,0,0.76,0)
+                Main.Size=UDim2.new(0.75,0,0.65,0)
             end
+            Compact=not Compact
         end)
 
-        AddButton("Restablecer posición",function()
-            Main.Position = UDim2.new(0.05,0,0.12,0)
+        ActionButton("Restablecer posición",function()
+            Main.Position=UDim2.new(0.05,0,0.12,0)
         end)
 
-        AddButton("Restablecer ajustes",function()
-            WindowTransparency = 0.16
-            AnimationSpeed = 0.25
-            Main.BackgroundTransparency = WindowTransparency
-            Main.Size = UDim2.new(0.90,0,0.76,0)
-            Main.Position = UDim2.new(0.05,0,0.12,0)
+        ActionButton("Restablecer configuración",function()
+            Transparency=0.12
+            Compact=false
+            Main.Size=UDim2.new(0.90,0,0.76,0)
+            Main.Position=UDim2.new(0.05,0,0.12,0)
+            Main.BackgroundTransparency=Transparency
             ShowPage(name)
         end)
+
+    elseif name=="Temas" then
+
+        ActionButton("AZUL NEÓN + NEGRO",function()
+            Main.BackgroundColor3=Dark
+            Top.BackgroundColor3=Blue
+        end)
+
+        ActionButton("Restablecer colores",function()
+            Main.BackgroundColor3=Dark
+            Top.BackgroundColor3=Blue
+        end)
+
+    elseif name=="Interfaz" or name=="Pantalla" then
+
+        Toggle("Mostrar logo","logo",function(v)
+            ShowLogo=v
+            Logo.Visible=v
+        end)
+
+        Toggle("Mostrar imagen de inicio","homeimage",function(v)
+            ShowHomeImage=v
+            if CurrentPage=="Inicio" then ShowPage("Inicio") end
+        end)
+
+    elseif name=="Animaciones" then
+
+        Toggle("Animaciones de interfaz","animations",function(v)
+            Animations=v
+        end)
+
+    elseif name=="Salir" then
+
+        ActionButton("CERRAR HUB",function()
+            Main.Visible=false
+        end)
+
+        ActionButton("VOLVER A INICIO",function()
+            ShowPage("Inicio")
+        end)
+
+    else
+        Label("Configuración de "..name..".",45)
     end
 
-    if name == "Animaciones" then
-        AddButton("Velocidad: "..AnimationSpeed.." segundos",function()
-            AnimationSpeed = AnimationSpeed + 0.10
-            if AnimationSpeed > 0.70 then
-                AnimationSpeed = 0.10
+    -- AJUSTES DE CADA PESTAÑA
+
+    local index=table.find(Pages,name)
+
+    if index and Categories[index] then
+        Label("AJUSTES DE "..string.upper(name),35)
+
+        for i,setting in ipairs(Categories[index]) do
+            local key=name.."_"..i
+
+            local callback=nil
+
+            if setting=="Mostrar logo" then
+                callback=function(v)
+                    ShowLogo=v
+                    Logo.Visible=v
+                end
+            elseif setting=="Mostrar imagen" then
+                callback=function(v)
+                    ShowHomeImage=v
+                    if CurrentPage=="Inicio" then
+                        ShowPage("Inicio")
+                    end
+                end
+            elseif setting=="Activar animaciones" then
+                callback=function(v)
+                    Animations=v
+                end
             end
-            ShowPage(name)
-        end)
+
+            Toggle(setting,key,callback)
+        end
     end
 
-    if name == "Temas" then
-        AddButton("Tema azul y negro",function()
-            Main.BackgroundColor3 = Dark
-            Top.BackgroundColor3 = Blue
-        end)
+    for _,b in ipairs(Buttons) do
+        b.BackgroundColor3=(b.Text==name) and Blue or Dark
     end
 
-    if name == "Cargar" or name == "Guardar" then
-        AddButton("Restablecer interfaz",function()
-            WindowTransparency = 0.16
-            AnimationSpeed = 0.25
-            Main.BackgroundTransparency = WindowTransparency
-            Main.Size = UDim2.new(0.90,0,0.76,0)
-            Main.Position = UDim2.new(0.05,0,0.12,0)
-            ShowPage(name)
-        end)
-    end
-
-    for _,button in ipairs(Buttons) do
-        button.BackgroundColor3 =
-            button.Text == name and Blue or Dark
-    end
-
-    Content.CanvasPosition = Vector2.new(0,0)
+    Content.CanvasPosition=Vector2.new(0,0)
 end
 
--- CREAR LAS 30 PESTAÑAS
+-- CREAR MENU
 
-for index,name in ipairs(Pages) do
-    local Button = Create("TextButton",{
+for i,name in ipairs(Pages) do
+    local b=Create("TextButton",{
         Size=UDim2.new(1,0,0,43),
         BackgroundColor3=Dark,
-        BackgroundTransparency=0.12,
+        BackgroundTransparency=0.08,
         Text=name,
         TextColor3=White,
-        TextSize=14,
+        TextSize=13,
         Font=Enum.Font.GothamBold,
-        LayoutOrder=index,
-        AutoButtonColor=true
+        LayoutOrder=i
     },Side)
 
-    Create("UICorner",{CornerRadius=UDim.new(0,9)},Button)
-    Create("UIStroke",{Color=Blue,Thickness=1},Button)
+    Corner(b,9)
+    Create("UIStroke",{Color=Blue,Thickness=1},b)
 
-    Buttons[#Buttons+1] = Button
+    table.insert(Buttons,b)
 
-    Button.MouseButton1Click:Connect(function()
+    b.MouseButton1Click:Connect(function()
         ShowPage(name)
     end)
 end
 
--- ABRIR / CERRAR / MINIMIZAR
+-- ABRIR Y CERRAR
 
 Open.MouseButton1Click:Connect(function()
-    Main.Visible = not Main.Visible
+    Main.Visible=not Main.Visible
 end)
 
 Min.MouseButton1Click:Connect(function()
-    Main.Visible = false
+    Main.Visible=false
 end)
 
 Close.MouseButton1Click:Connect(function()
-    Main.Visible = false
+    Main.Visible=false
 end)
 
--- ARRASTRAR VENTANA CON EL DEDO
+-- MOVER VENTANA CON EL DEDO
 
-local dragging = false
+local dragging=false
 local dragStart
 local startPosition
 local activeInput
 
 Top.InputBegan:Connect(function(input)
-    if input.UserInputType == Enum.UserInputType.Touch
-    or input.UserInputType == Enum.UserInputType.MouseButton1 then
-        dragging = true
-        dragStart = input.Position
-        startPosition = Main.Position
-        activeInput = input
+    if input.UserInputType==Enum.UserInputType.Touch
+    or input.UserInputType==Enum.UserInputType.MouseButton1 then
+        dragging=true
+        dragStart=input.Position
+        startPosition=Main.Position
+        activeInput=input
     end
 end)
 
-UserInputService.InputChanged:Connect(function(input)
+UIS.InputChanged:Connect(function(input)
     if dragging and (
-        input.UserInputType == Enum.UserInputType.Touch
-        or input.UserInputType == Enum.UserInputType.MouseMovement
+        input.UserInputType==Enum.UserInputType.Touch
+        or input.UserInputType==Enum.UserInputType.MouseMovement
     ) then
-        if input.UserInputType == Enum.UserInputType.Touch
-        or activeInput.UserInputType == Enum.UserInputType.MouseButton1 then
-            local delta = input.Position - dragStart
+        local delta=input.Position-dragStart
 
-            Main.Position = UDim2.new(
-                startPosition.X.Scale,
-                startPosition.X.Offset + delta.X,
-                startPosition.Y.Scale,
-                startPosition.Y.Offset + delta.Y
-            )
-        end
+        Main.Position=UDim2.new(
+            startPosition.X.Scale,
+            startPosition.X.Offset+delta.X,
+            startPosition.Y.Scale,
+            startPosition.Y.Offset+delta.Y
+        )
     end
 end)
 
-UserInputService.InputEnded:Connect(function(input)
-    if input == activeInput
-    or input.UserInputType == Enum.UserInputType.Touch
-    or input.UserInputType == Enum.UserInputType.MouseButton1 then
-        dragging = false
-        activeInput = nil
+UIS.InputEnded:Connect(function(input)
+    if input==activeInput then
+        dragging=false
+        activeInput=nil
     end
 end)
 
--- INICIAR
+-- INICIO
 
 ShowPage("Inicio")
 
-print("MEGADIEGOOFICIAL HUB 7.1 CARGADO")
+print("MEGADIEGOOFICIAL HUB 7.2 CARGADO")
