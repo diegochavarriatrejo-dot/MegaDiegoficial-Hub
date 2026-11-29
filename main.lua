@@ -1,10 +1,12 @@
 
 
+
 --[[
     MEGADIEGOOFICIAL HUB 5.8
     CREADOR: DIEGOTOPA865
     IA: DIEGOIA
-    PLATAFORMA: ANDROID
+    ANDROID
+    ANCHO: 467 PX
 ]]
 
 local Players = game:GetService("Players")
@@ -21,6 +23,12 @@ local HUB_NAME = "MEGADIEGOOFICIAL"
 local RED = Color3.fromRGB(220, 35, 45)
 local BLACK = Color3.fromRGB(18, 18, 22)
 local WHITE = Color3.fromRGB(255, 255, 255)
+
+-- EVITAR DUPLICADOS
+local oldGui = playerGui:FindFirstChild(HUB_NAME)
+if oldGui then
+    oldGui:Destroy()
+end
 
 -- INTERFAZ
 local gui = Instance.new("ScreenGui")
@@ -39,7 +47,6 @@ loading.Text = "⏳ CARGANDO MEGADIEGOOFICIAL..."
 loading.Parent = gui
 
 task.wait(2)
-
 loading:Destroy()
 
 -- BOTÓN ABRIR
@@ -56,11 +63,13 @@ Instance.new("UICorner", open).CornerRadius = UDim.new(0, 12)
 
 -- MENÚ
 local main = Instance.new("Frame")
-main.Size = UDim2.new(0.85, 0, 0.6, 0)
-main.Position = UDim2.new(0.075, 0, 0.2, 0)
+main.Size = UDim2.new(0, 467, 0.6, 0)
+main.Position = UDim2.new(0.5, -233.5, 0.2, 0)
 main.BackgroundColor3 = BLACK
 main.Visible = false
 main.Parent = gui
+
+main.ClipsDescendants = true
 
 Instance.new("UICorner", main).CornerRadius = UDim.new(0, 15)
 
@@ -82,6 +91,8 @@ close.TextColor3 = WHITE
 close.Text = "X"
 close.TextScaled = true
 close.Parent = main
+
+Instance.new("UICorner", close).CornerRadius = UDim.new(0, 8)
 
 -- CONTENIDO
 local content = Instance.new("TextLabel")
@@ -106,12 +117,13 @@ settings.Parent = main
 
 Instance.new("UICorner", settings).CornerRadius = UDim.new(0, 10)
 
--- BOTÓN ABRIR Y CERRAR
+-- ABRIR
 open.MouseButton1Click:Connect(function()
     main.Visible = true
     open.Visible = false
 end)
 
+-- CERRAR
 close.MouseButton1Click:Connect(function()
     main.Visible = false
     open.Visible = true
@@ -119,7 +131,10 @@ end)
 
 -- AJUSTES
 settings.MouseButton1Click:Connect(function()
-    content.Text = "⚙ AJUSTES\nVersión: " .. VERSION .. "\nPlataforma: Android\nCreador: DIEGOTOPA865"
+    content.Text = "⚙ AJUSTES\nVersión: " .. VERSION ..
+        "\nPlataforma: Android" ..
+        "\nCreador: DIEGOTOPA865" ..
+        "\nIA: DIEGOIA"
 end)
 
 print(HUB_NAME .. " v" .. VERSION .. " cargado")
