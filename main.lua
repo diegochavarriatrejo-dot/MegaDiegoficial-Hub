@@ -1,380 +1,445 @@
 
 --[[
-    MEGADIEGOOFICIAL HUB 6.4
-    CREADOR: DIEGOTOPA865
-    IA: DIEGOIA
-    ANDROID + PC
+ MEGADIEGOOFICIAL HUB 6.5
+ CREADOR: DIEGOTOPA865
+ IA: DIEGOIA
+ ANDROID + PC
+ TEMA: AZUL Y NEGRO
 ]]
 
 local Players = game:GetService("Players")
-local TweenService = game:GetService("TweenService")
-local RunService = game:GetService("RunService")
-local UserInputService = game:GetService("UserInputService")
+local UIS = game:GetService("UserInputService")
 
-local player = Players.LocalPlayer
-local playerGui = player:WaitForChild("PlayerGui")
+local Player = Players.LocalPlayer
+local PlayerGui = Player:WaitForChild("PlayerGui")
+
+-- COLORES
+local Blue = Color3.fromRGB(0, 115, 255)
+local Dark = Color3.fromRGB(7, 12, 23)
+local Panel = Color3.fromRGB(15, 25, 43)
+local White = Color3.fromRGB(240, 245, 255)
 
 -- ELIMINAR VERSION ANTERIOR
-local old = playerGui:FindFirstChild("MegaDiegoOficial")
-if old then old:Destroy() end
+local Old = PlayerGui:FindFirstChild("MEGADIEGOOFICIAL")
+if Old then Old:Destroy() end
 
--- CONFIGURACION
-local darkTheme = true
-local minimized = false
-local loadingSpeed = 0.3
-local progress = 0
+-- GUI PRINCIPAL
+local GUI = Instance.new("ScreenGui")
+GUI.Name = "MEGADIEGOOFICIAL"
+GUI.ResetOnSpawn = false
+GUI.DisplayOrder = 999
+GUI.Parent = PlayerGui
 
-local gui = Instance.new("ScreenGui")
-gui.Name = "MegaDiegoOficial"
-gui.ResetOnSpawn = false
-gui.IgnoreGuiInset = true
-gui.Parent = playerGui
+-- VENTANA
+local Main = Instance.new("Frame")
+Main.Name = "Main"
+Main.Size = UDim2.new(0.90, 0, 0.58, 0)
+Main.Position = UDim2.new(0.05, 0, 0.21, 0)
+Main.BackgroundColor3 = Dark
+Main.BorderSizePixel = 0
+Main.ClipsDescendants = true
+Main.Parent = GUI
 
-local main = Instance.new("Frame")
-main.Name = "Main"
-main.Size = UDim2.new(0, 340, 0, 410)
-main.Position = UDim2.new(0.5, -170, 0.5, -205)
-main.BackgroundColor3 = Color3.fromRGB(25, 25, 35)
-main.BorderSizePixel = 0
-main.Parent = gui
+local Corner = Instance.new("UICorner")
+Corner.CornerRadius = UDim.new(0, 12)
+Corner.Parent = Main
 
-local corner = Instance.new("UICorner")
-corner.CornerRadius = UDim.new(0, 12)
-corner.Parent = main
+local Border = Instance.new("UIStroke")
+Border.Color = Blue
+Border.Thickness = 2
+Border.Parent = Main
 
-local stroke = Instance.new("UIStroke")
-stroke.Color = Color3.fromRGB(90, 90, 150)
-stroke.Thickness = 1.5
-stroke.Parent = main
+-- ENCABEZADO
+local Top = Instance.new("Frame")
+Top.Size = UDim2.new(1, 0, 0, 43)
+Top.BackgroundColor3 = Panel
+Top.BorderSizePixel = 0
+Top.Parent = Main
 
--- TITULO
-local title = Instance.new("TextLabel")
-title.Size = UDim2.new(1, -90, 0, 38)
-title.Position = UDim2.new(0, 10, 0, 5)
-title.BackgroundTransparency = 1
-title.Text = "MEGADIEGOOFICIAL HUB 6.4"
-title.TextColor3 = Color3.fromRGB(255, 255, 255)
-title.TextSize = 16
-title.Font = Enum.Font.GothamBold
-title.TextXAlignment = Enum.TextXAlignment.Left
-title.Parent = main
+local Title = Instance.new("TextLabel")
+Title.Size = UDim2.new(1, -95, 1, 0)
+Title.Position = UDim2.new(0, 10, 0, 0)
+Title.BackgroundTransparency = 1
+Title.Text = "⚡ MEGADIEGOOFICIAL 6.5"
+Title.TextColor3 = White
+Title.TextSize = 14
+Title.Font = Enum.Font.GothamBold
+Title.TextXAlignment = Enum.TextXAlignment.Left
+Title.Parent = Top
 
--- BOTON MINIMIZAR
-local mini = Instance.new("TextButton")
-mini.Size = UDim2.new(0, 32, 0, 30)
-mini.Position = UDim2.new(1, -75, 0, 8)
-mini.Text = "-"
-mini.TextSize = 22
-mini.Font = Enum.Font.GothamBold
-mini.BackgroundColor3 = Color3.fromRGB(65, 65, 90)
-mini.TextColor3 = Color3.new(1, 1, 1)
-mini.Parent = main
-Instance.new("UICorner", mini).CornerRadius = UDim.new(0, 7)
+-- MINIMIZAR
+local Min = Instance.new("TextButton")
+Min.Size = UDim2.new(0, 36, 0, 34)
+Min.Position = UDim2.new(1, -80, 0, 4)
+Min.BackgroundColor3 = Blue
+Min.Text = "-"
+Min.TextColor3 = White
+Min.TextSize = 22
+Min.Font = Enum.Font.GothamBold
+Min.Parent = Top
 
--- BOTON CERRAR
-local close = Instance.new("TextButton")
-close.Size = UDim2.new(0, 32, 0, 30)
-close.Position = UDim2.new(1, -38, 0, 8)
-close.Text = "X"
-close.TextSize = 15
-close.Font = Enum.Font.GothamBold
-close.BackgroundColor3 = Color3.fromRGB(170, 45, 55)
-close.TextColor3 = Color3.new(1, 1, 1)
-close.Parent = main
-Instance.new("UICorner", close).CornerRadius = UDim.new(0, 7)
+-- CERRAR
+local Close = Instance.new("TextButton")
+Close.Size = UDim2.new(0, 36, 0, 34)
+Close.Position = UDim2.new(1, -40, 0, 4)
+Close.BackgroundColor3 = Color3.fromRGB(180, 35, 50)
+Close.Text = "X"
+Close.TextColor3 = White
+Close.TextSize = 17
+Close.Font = Enum.Font.GothamBold
+Close.Parent = Top
 
--- BARRA DE CARGA
-local loadText = Instance.new("TextLabel")
-loadText.Size = UDim2.new(1, -20, 0, 18)
-loadText.Position = UDim2.new(0, 10, 0, 43)
-loadText.BackgroundTransparency = 1
-loadText.Text = "CARGANDO... 0.0%"
-loadText.TextColor3 = Color3.fromRGB(100, 200, 255)
-loadText.TextSize = 11
-loadText.Font = Enum.Font.GothamBold
-loadText.TextXAlignment = Enum.TextXAlignment.Left
-loadText.Parent = main
+-- BARRA LATERAL
+local Sidebar = Instance.new("Frame")
+Sidebar.Position = UDim2.new(0, 0, 0, 43)
+Sidebar.Size = UDim2.new(0, 112, 1, -43)
+Sidebar.BackgroundColor3 = Panel
+Sidebar.BorderSizePixel = 0
+Sidebar.Parent = Main
 
-local barBack = Instance.new("Frame")
-barBack.Size = UDim2.new(1, -20, 0, 8)
-barBack.Position = UDim2.new(0, 10, 0, 64)
-barBack.BackgroundColor3 = Color3.fromRGB(55, 55, 65)
-barBack.BorderSizePixel = 0
-barBack.Parent = main
-Instance.new("UICorner", barBack).CornerRadius = UDim.new(1, 0)
+local NavLayout = Instance.new("UIListLayout")
+NavLayout.Padding = UDim.new(0, 7)
+NavLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+NavLayout.SortOrder = Enum.SortOrder.LayoutOrder
+NavLayout.Parent = Sidebar
 
-local bar = Instance.new("Frame")
-bar.Size = UDim2.new(0, 0, 1, 0)
-bar.BackgroundColor3 = Color3.fromRGB(0, 170, 255)
-bar.BorderSizePixel = 0
-bar.Parent = barBack
-Instance.new("UICorner", bar).CornerRadius = UDim.new(1, 0)
+local NavPadding = Instance.new("UIPadding")
+NavPadding.PaddingTop = UDim.new(0, 10)
+NavPadding.Parent = Sidebar
+
+-- CONTENIDO DERECHO
+local Content = Instance.new("ScrollingFrame")
+Content.Position = UDim2.new(0, 120, 0, 52)
+Content.Size = UDim2.new(1, -130, 1, -62)
+Content.BackgroundColor3 = Dark
+Content.BorderSizePixel = 0
+Content.ScrollBarThickness = 3
+Content.ScrollBarImageColor3 = Blue
+Content.AutomaticCanvasSize = Enum.AutomaticSize.Y
+Content.CanvasSize = UDim2.new(0, 0, 0, 0)
+Content.Parent = Main
+
+local Layout = Instance.new("UIListLayout")
+Layout.Padding = UDim.new(0, 8)
+Layout.SortOrder = Enum.SortOrder.LayoutOrder
+Layout.Parent = Content
+
+local Padding = Instance.new("UIPadding")
+Padding.PaddingTop = UDim.new(0, 8)
+Padding.PaddingLeft = UDim.new(0, 7)
+Padding.PaddingRight = UDim.new(0, 7)
+Padding.Parent = Content
+
+-- LIMPIAR CONTENIDO
+local function Clear()
+    for _, v in ipairs(Content:GetChildren()) do
+        if v:IsA("GuiObject")
+        and v ~= Layout and v ~= Padding then
+            v:Destroy()
+        end
+    end
+end
+
+-- TITULOS
+local function Label(text)
+    local L = Instance.new("TextLabel")
+    L.Size = UDim2.new(1, -5, 0, 37)
+    L.BackgroundColor3 = Panel
+    L.Text = "  " .. text
+    L.TextColor3 = White
+    L.TextSize = 13
+    L.Font = Enum.Font.GothamBold
+    L.TextXAlignment = Enum.TextXAlignment.Left
+    L.Parent = Content
+
+    local C = Instance.new("UICorner")
+    C.CornerRadius = UDim.new(0, 7)
+    C.Parent = L
+
+    return L
+end
+
+-- BOTONES
+local function Button(text, callback)
+    local B = Instance.new("TextButton")
+    B.Size = UDim2.new(1, -5, 0, 39)
+    B.BackgroundColor3 = Panel
+    B.Text = text
+    B.TextColor3 = White
+    B.TextSize = 12
+    B.Font = Enum.Font.GothamSemibold
+    B.Parent = Content
+
+    local C = Instance.new("UICorner")
+    C.CornerRadius = UDim.new(0, 7)
+    C.Parent = B
+
+    B.Activated:Connect(callback)
+
+    return B
+end
+
+-- OPCIONES ON/OFF
+local function Toggle(text)
+    local enabled = false
+
+    local B = Button(text .. " : OFF", function()
+        enabled = not enabled
+
+        B.Text = text .. (enabled and " : ON" or " : OFF")
+        B.BackgroundColor3 = enabled and Blue or Panel
+    end)
+
+    return B
+end
 
 -- PESTAÑAS
-local tabs = Instance.new("Frame")
-tabs.Size = UDim2.new(1, -20, 0, 38)
-tabs.Position = UDim2.new(0, 10, 0, 82)
-tabs.BackgroundTransparency = 1
-tabs.Parent = main
+local function ShowTab(tab)
+    Clear()
 
-local tabLayout = Instance.new("UIListLayout")
-tabLayout.FillDirection = Enum.FillDirection.Horizontal
-tabLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
-tabLayout.Padding = UDim.new(0, 5)
-tabLayout.Parent = tabs
+    Label("MEGADIEGOOFICIAL / " .. tab)
 
--- CONTENIDO
-local content = Instance.new("ScrollingFrame")
-content.Size = UDim2.new(1, -20, 1, -135)
-content.Position = UDim2.new(0, 10, 0, 125)
-content.BackgroundColor3 = Color3.fromRGB(35, 35, 48)
-content.BorderSizePixel = 0
-content.ScrollBarThickness = 4
-content.CanvasSize = UDim2.new(0, 0, 0, 0)
-content.Parent = main
-Instance.new("UICorner", content).CornerRadius = UDim.new(0, 8)
+    if tab == "Home" then
+        Label("Bienvenido, " .. Player.Name)
+        Label("Version 6.5")
+        Label("Creador: DIEGOTOPA865")
+        Label("Plataforma: Android + PC")
+        Label("Estado: CARGADO")
 
-local layout = Instance.new("UIListLayout")
-layout.Padding = UDim.new(0, 7)
-layout.HorizontalAlignment = Enum.HorizontalAlignment.Center
-layout.Parent = content
+    elseif tab == "Discord" then
+        Label("COMUNIDAD")
+        Label("MEGADIEGOOFICIAL")
+        Label("Configura tu enlace de Discord aquí")
 
-layout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
-    content.CanvasSize = UDim2.new(0, 0, 0, layout.AbsoluteContentSize.Y + 15)
-end)
+    elseif tab == "Updates" then
+        Label("NOVEDADES 6.5")
+        Label("Nueva barra de carga")
+        Label("Ventana pequeña")
+        Label("Menu azul y negro")
+        Label("Controles mejorados")
 
-local function clearContent()
-    for _, item in ipairs(content:GetChildren()) do
-        if item:IsA("TextButton") or item:IsA("TextLabel") then
-            item:Destroy()
-        end
+    elseif tab == "Features" then
+        Label("FUNCIONES DE INTERFAZ")
+        Toggle("Animaciones")
+        Toggle("Efectos visuales")
+        Toggle("Interfaz compacta")
+        Toggle("Notificaciones")
+
+    elseif tab == "Main" then
+        Label("OPCIONES PRINCIPALES")
+        Toggle("Mostrar informacion")
+        Toggle("Panel flotante")
+        Toggle("Mostrar estado")
+
+    elseif tab == "Misc" then
+        Label("OPCIONES ADICIONALES")
+        Toggle("Mostrar reloj")
+        Toggle("Sonidos")
+        Toggle("Efectos")
+
+    elseif tab == "Ajustes" then
+        Label("AJUSTES DEL HUB")
+
+        Toggle("Animaciones")
+        Toggle("Sonidos")
+        Toggle("Notificaciones")
+
+        Label("VELOCIDAD DE INTERFAZ")
+
+        Button("Velocidad 0.2 segundos", function()
+            Label("Velocidad seleccionada: 0.2")
+        end)
+
+        Label("APARIENCIA")
+
+        Button("Tema AZUL Y NEGRO", function()
+            Border.Color = Blue
+            Top.BackgroundColor3 = Panel
+        end)
+
+        Label("INFORMACION")
+        Label("Version 6.5")
+        Label("DIEGOTOPA865")
     end
 end
 
-local function makeLabel(text)
-    local label = Instance.new("TextLabel")
-    label.Size = UDim2.new(1, -14, 0, 34)
-    label.BackgroundColor3 = Color3.fromRGB(48, 48, 65)
-    label.TextColor3 = Color3.new(1, 1, 1)
-    label.Text = text
-    label.TextSize = 13
-    label.Font = Enum.Font.Gotham
-    label.Parent = content
-    Instance.new("UICorner", label).CornerRadius = UDim.new(0, 7)
-    return label
-end
+-- CREAR PESTAÑAS
+local Tabs = {
+    "Home",
+    "Discord",
+    "Updates",
+    "Features",
+    "Main",
+    "Misc",
+    "Ajustes"
+}
 
-local function makeButton(text, callback)
-    local button = Instance.new("TextButton")
-    button.Size = UDim2.new(1, -14, 0, 38)
-    button.BackgroundColor3 = Color3.fromRGB(65, 75, 115)
-    button.TextColor3 = Color3.new(1, 1, 1)
-    button.Text = text
-    button.TextSize = 13
-    button.Font = Enum.Font.GothamBold
-    button.Parent = content
-    Instance.new("UICorner", button).CornerRadius = UDim.new(0, 7)
-    button.MouseButton1Click:Connect(callback)
-    return button
-end
+local TabButtons = {}
 
-local function showHome()
-    clearContent()
-    makeLabel("¡Bienvenido a MEGADIEGOOFICIAL!")
-    makeLabel("Creador: DIEGOTOPA865")
-    makeLabel("Asistente: DIEGOIA")
-    makeLabel("Version: 6.4")
-    makeLabel("Plataforma: Android + PC")
-    makeLabel("Selecciona una pestaña para continuar.")
-end
+for _, tab in ipairs(Tabs) do
+    local B = Instance.new("TextButton")
 
-local function showTools()
-    clearContent()
-    makeLabel("HERRAMIENTAS")
-    local fpsLabel = makeLabel("FPS: calculando...")
-    local coordLabel = makeLabel("Coordenadas: esperando personaje...")
+    B.Size = UDim2.new(1, -12, 0, 39)
+    B.BackgroundColor3 = Dark
+    B.Text = tab
+    B.TextColor3 = White
+    B.TextSize = 12
+    B.Font = Enum.Font.GothamBold
+    B.Parent = Sidebar
 
-    task.spawn(function()
-        while fpsLabel.Parent and gui.Parent do
-            local fps = math.floor(1 / math.max(RunService.RenderStepped:Wait(), 0.001))
-            fpsLabel.Text = "FPS: " .. tostring(fps)
+    local C = Instance.new("UICorner")
+    C.CornerRadius = UDim.new(0, 7)
+    C.Parent = B
+
+    TabButtons[tab] = B
+
+    B.Activated:Connect(function()
+        ShowTab(tab)
+
+        for _, item in pairs(TabButtons) do
+            item.BackgroundColor3 = Dark
         end
-    end)
 
-    task.spawn(function()
-        while coordLabel.Parent and gui.Parent do
-            local character = player.Character
-            local root = character and character:FindFirstChild("HumanoidRootPart")
-            if root then
-                local p = root.Position
-                coordLabel.Text = string.format(
-                    "X: %.1f | Y: %.1f | Z: %.1f",
-                    p.X, p.Y, p.Z
-                )
-            else
-                coordLabel.Text = "Coordenadas: esperando personaje..."
-            end
-            task.wait(0.5)
-        end
+        B.BackgroundColor3 = Blue
     end)
-
-    makeButton("REAPARECER", function()
-        local character = player.Character
-        local humanoid = character and character:FindFirstChildOfClass("Humanoid")
-        if humanoid then
-            humanoid.Health = 0
-        end
-    end)
-
-    makeLabel("Las funciones de juego deben estar autorizadas por el servidor.")
 end
 
-local function showSettings()
-    clearContent()
-    makeLabel("AJUSTES DEL HUB")
+-- ESTADO MINIMIZADO
+local minimized = false
 
-    makeButton("CAMBIAR TEMA: OSCURO / CLARO", function()
-        darkTheme = not darkTheme
-        if darkTheme then
-            main.BackgroundColor3 = Color3.fromRGB(25, 25, 35)
-            content.BackgroundColor3 = Color3.fromRGB(35, 35, 48)
-        else
-            main.BackgroundColor3 = Color3.fromRGB(220, 225, 240)
-            content.BackgroundColor3 = Color3.fromRGB(240, 240, 250)
-        end
-    end)
+Min.Activated:Connect(function()
+    minimized = not minimized
 
-    makeButton("VELOCIDAD DE CARGA: 0.3 SEGUNDOS", function()
-        loadingSpeed = 0.3
-    end)
+    Sidebar.Visible = not minimized
+    Content.Visible = not minimized
 
-    makeButton("VELOCIDAD DE CARGA: 0.4 SEGUNDOS", function()
-        loadingSpeed = 0.4
-    end)
+    Main.Size = minimized
+        and UDim2.new(0.90, 0, 0, 43)
+        or UDim2.new(0.90, 0, 0.58, 0)
 
-    makeButton("RESTAURAR AJUSTES", function()
-        darkTheme = true
-        loadingSpeed = 0.3
-        main.BackgroundColor3 = Color3.fromRGB(25, 25, 35)
-        content.BackgroundColor3 = Color3.fromRGB(35, 35, 48)
-    end)
-
-    makeLabel("La barra avanza de 0.1% en 0.1%.")
-    makeLabel("El tiempo total depende de la velocidad elegida.")
-end
-
-local function showInfo()
-    clearContent()
-    makeLabel("INFORMACION")
-    makeLabel("MEGADIEGOOFICIAL HUB 6.4")
-    makeLabel("Creado por: DIEGOTOPA865")
-    makeLabel("Asistente: DIEGOIA")
-    makeLabel("Gracias por utilizar el hub.")
-end
-
-local function createTab(name, callback)
-    local button = Instance.new("TextButton")
-    button.Size = UDim2.new(0, 75, 0, 34)
-    button.BackgroundColor3 = Color3.fromRGB(65, 75, 115)
-    button.TextColor3 = Color3.new(1, 1, 1)
-    button.Text = name
-    button.TextSize = 11
-    button.Font = Enum.Font.GothamBold
-    button.Parent = tabs
-    Instance.new("UICorner", button).CornerRadius = UDim.new(0, 7)
-    button.MouseButton1Click:Connect(callback)
-end
-
-createTab("INICIO", showHome)
-createTab("HERRAM.", showTools)
-createTab("AJUSTES", showSettings)
-createTab("INFO", showInfo)
-
-showHome()
-
--- MINIMIZAR Y RESTAURAR
-local reopen = Instance.new("TextButton")
-reopen.Size = UDim2.new(0, 115, 0, 38)
-reopen.Position = UDim2.new(0, 15, 0.5, 0)
-reopen.BackgroundColor3 = Color3.fromRGB(30, 100, 190)
-reopen.TextColor3 = Color3.new(1, 1, 1)
-reopen.Text = "ABRIR HUB"
-reopen.TextSize = 13
-reopen.Font = Enum.Font.GothamBold
-reopen.Visible = false
-reopen.Parent = gui
-Instance.new("UICorner", reopen).CornerRadius = UDim.new(0, 8)
-
-mini.MouseButton1Click:Connect(function()
-    minimized = true
-    main.Visible = false
-    reopen.Visible = true
+    Min.Text = minimized and "+" or "-"
 end)
 
-reopen.MouseButton1Click:Connect(function()
-    minimized = false
-    main.Visible = true
-    reopen.Visible = false
+-- CERRAR
+Close.Activated:Connect(function()
+    GUI:Destroy()
 end)
 
-close.MouseButton1Click:Connect(function()
-    gui:Destroy()
-end)
-
--- MOVER VENTANA CON DEDO O MOUSE
+-- ARRASTRAR CON DEDO O RATON
 local dragging = false
 local dragStart
-local startPosition
+local startPos
 
-title.InputBegan:Connect(function(input)
+Top.InputBegan:Connect(function(input)
     if input.UserInputType == Enum.UserInputType.MouseButton1
     or input.UserInputType == Enum.UserInputType.Touch then
+
         dragging = true
         dragStart = input.Position
-        startPosition = main.Position
+        startPos = Main.Position
     end
 end)
 
-UserInputService.InputChanged:Connect(function(input)
+UIS.InputChanged:Connect(function(input)
     if dragging and (
         input.UserInputType == Enum.UserInputType.MouseMovement
         or input.UserInputType == Enum.UserInputType.Touch
     ) then
+
         local delta = input.Position - dragStart
-        main.Position = UDim2.new(
-            startPosition.X.Scale,
-            startPosition.X.Offset + delta.X,
-            startPosition.Y.Scale,
-            startPosition.Y.Offset + delta.Y
+
+        Main.Position = UDim2.new(
+            startPos.X.Scale,
+            startPos.X.Offset + delta.X,
+            startPos.Y.Scale,
+            startPos.Y.Offset + delta.Y
         )
     end
 end)
 
-UserInputService.InputEnded:Connect(function(input)
+UIS.InputEnded:Connect(function(input)
     if input.UserInputType == Enum.UserInputType.MouseButton1
     or input.UserInputType == Enum.UserInputType.Touch then
         dragging = false
     end
 end)
 
--- CARGA: 0.0% HASTA 100.0%
-task.spawn(function()
-    while progress < 100 do
-        progress = math.min(100, progress + 0.1)
-        loadText.Text = string.format("CARGANDO... %.1f%%", progress)
+-- MOSTRAR HOME
+ShowTab("Home")
+TabButtons["Home"].BackgroundColor3 = Blue
 
-        TweenService:Create(
-            bar,
-            TweenInfo.new(loadingSpeed, Enum.EasingStyle.Linear),
-            {Size = UDim2.new(progress / 100, 0, 1, 0)}
-        ):Play()
+-- PANTALLA DE CARGA
+local Loading = Instance.new("Frame")
+Loading.Name = "Loading"
+Loading.Size = UDim2.new(1, 0, 1, 0)
+Loading.BackgroundColor3 = Dark
+Loading.BorderSizePixel = 0
+Loading.ZIndex = 20
+Loading.Parent = Main
 
-        task.wait(loadingSpeed)
-    end
+local LoadCorner = Instance.new("UICorner")
+LoadCorner.CornerRadius = UDim.new(0, 12)
+LoadCorner.Parent = Loading
 
-    loadText.Text = "¡MEGADIEGOOFICIAL HUB 6.4 LISTO!"
-end)
+local LoadTitle = Instance.new("TextLabel")
+LoadTitle.Size = UDim2.new(1, -20, 0, 45)
+LoadTitle.Position = UDim2.new(0, 10, 0.28, 0)
+LoadTitle.BackgroundTransparency = 1
+LoadTitle.Text = "⚡ MEGADIEGOOFICIAL"
+LoadTitle.TextColor3 = White
+LoadTitle.TextSize = 19
+LoadTitle.Font = Enum.Font.GothamBold
+LoadTitle.ZIndex = 21
+LoadTitle.Parent = Loading
+
+local LoadText = Instance.new("TextLabel")
+LoadText.Size = UDim2.new(1, -20, 0, 30)
+LoadText.Position = UDim2.new(0, 10, 0.48, 0)
+LoadText.BackgroundTransparency = 1
+LoadText.Text = "CARGANDO... 0%"
+LoadText.TextColor3 = White
+LoadText.TextSize = 13
+LoadText.Font = Enum.Font.Gotham
+LoadText.ZIndex = 21
+LoadText.Parent = Loading
+
+local BarBG = Instance.new("Frame")
+BarBG.Size = UDim2.new(0.82, 0, 0, 14)
+BarBG.Position = UDim2.new(0.09, 0, 0.62, 0)
+BarBG.BackgroundColor3 = Panel
+BarBG.BorderSizePixel = 0
+BarBG.ZIndex = 21
+BarBG.Parent = Loading
+
+local BarCorner = Instance.new("UICorner")
+BarCorner.CornerRadius = UDim.new(1, 0)
+BarCorner.Parent = BarBG
+
+local Bar = Instance.new("Frame")
+Bar.Size = UDim2.new(0, 0, 1, 0)
+Bar.BackgroundColor3 = Blue
+Bar.BorderSizePixel = 0
+Bar.ZIndex = 22
+Bar.Parent = BarBG
+
+local BarFillCorner = Instance.new("UICorner")
+BarFillCorner.CornerRadius = UDim.new(1, 0)
+BarFillCorner.Parent = Bar
+
+-- CARGA 0% A 100%
+-- 0.2 SEGUNDOS POR PORCENTAJE
+for i = 0, 100 do
+    if not GUI.Parent then return end
+
+    Bar.Size = UDim2.new(i / 100, 0, 1, 0)
+    LoadText.Text = "CARGANDO... " .. i .. "%"
+
+    task.wait(0.2)
+end
 
 mostrarInicio()
 
-print("MEGADIEGOOFICIAL HUB 6.4 CARGADO")
+if GUI.Parent then
+    Loading:Destroy()
+    print("MEGADIEGOOFICIAL HUB 6.5 CARGADO")
+end
