@@ -1,6 +1,6 @@
 
 --[[
-    MEGADIEGOOFICIAL HUB 6.2
+    MEGADIEGOOFICIAL HUB 6.4
     CREADOR: DIEGOTOPA865
     IA: DIEGOIA
     ANDROID + PC
@@ -8,335 +8,373 @@
 
 local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
-local StarterGui = game:GetService("StarterGui")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
 
-local Player = Players.LocalPlayer
-local PlayerGui = Player:WaitForChild("PlayerGui")
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
 
-local old = PlayerGui:FindFirstChild("MegaDiegoOficial")
+-- ELIMINAR VERSION ANTERIOR
+local old = playerGui:FindFirstChild("MegaDiegoOficial")
 if old then old:Destroy() end
+
+-- CONFIGURACION
+local darkTheme = true
+local minimized = false
+local loadingSpeed = 0.3
+local progress = 0
 
 local gui = Instance.new("ScreenGui")
 gui.Name = "MegaDiegoOficial"
 gui.ResetOnSpawn = false
-gui.Parent = PlayerGui
-
-local fondo = Color3.fromRGB(20,20,28)
-local panel = Color3.fromRGB(32,32,44)
-local azul = Color3.fromRGB(0,145,255)
-local blanco = Color3.fromRGB(255,255,255)
-
-local notificaciones = true
-local temaOscuro = true
-
-local function aviso(mensaje)
-    if not notificaciones then return end
-    pcall(function()
-        StarterGui:SetCore("SendNotification", {
-            Title = "MEGADIEGOOFICIAL",
-            Text = mensaje,
-            Duration = 3
-        })
-    end)
-end
-
--- CARGA 0 AL 100
-
-local loading = Instance.new("Frame")
-loading.Size = UDim2.new(0,310,0,160)
-loading.Position = UDim2.new(0.5,-155,0.5,-80)
-loading.BackgroundColor3 = fondo
-loading.Parent = gui
-Instance.new("UICorner",loading).CornerRadius = UDim.new(0,12)
-
-local titulo = Instance.new("TextLabel")
-titulo.Size = UDim2.new(1,0,0,40)
-titulo.BackgroundTransparency = 1
-titulo.Text = "MEGADIEGOOFICIAL 6.2"
-titulo.TextColor3 = blanco
-titulo.TextSize = 19
-titulo.Font = Enum.Font.GothamBold
-titulo.Parent = loading
-
-local barraFondo = Instance.new("Frame")
-barraFondo.Size = UDim2.new(0.85,0,0,18)
-barraFondo.Position = UDim2.new(0.075,0,0.53,0)
-barraFondo.BackgroundColor3 = panel
-barraFondo.ClipsDescendants = true
-barraFondo.Parent = loading
-Instance.new("UICorner",barraFondo).CornerRadius = UDim.new(1,0)
-
-local barra = Instance.new("Frame")
-barra.Size = UDim2.new(0,0,1,0)
-barra.BackgroundColor3 = azul
-barra.Parent = barraFondo
-Instance.new("UICorner",barra).CornerRadius = UDim.new(1,0)
-
-local porcentaje = Instance.new("TextLabel")
-porcentaje.Size = UDim2.new(1,0,0,30)
-porcentaje.Position = UDim2.new(0,0,0.70,0)
-porcentaje.BackgroundTransparency = 1
-porcentaje.TextColor3 = blanco
-porcentaje.TextSize = 14
-porcentaje.Font = Enum.Font.GothamBold
-porcentaje.Parent = loading
-
-local mensajes = {
-    [0] = "Preparando sistema...",
-    [20] = "Preparando interfaz...",
-    [40] = "Cargando pestañas...",
-    [60] = "Configurando ajustes...",
-    [80] = "Finalizando sistema...",
-    [100] = "¡Carga completada!"
-}
-
-for i = 0,100 do
-    porcentaje.Text = i .. "% - " ..
-        (mensajes[i] or "Cargando MEGADIEGOOFICIAL...")
-
-    barra:TweenSize(
-        UDim2.new(i/100,0,1,0),
-        Enum.EasingDirection.Out,
-        Enum.EasingStyle.Linear,
-        0.075,
-        true
-    )
-
-    task.wait(0.08)
-end
-
-task.wait(0.7)
-loading:Destroy()
-
--- VENTANA PRINCIPAL
+gui.IgnoreGuiInset = true
+gui.Parent = playerGui
 
 local main = Instance.new("Frame")
-main.Size = UDim2.new(0,340,0,390)
-main.Position = UDim2.new(0.5,-170,0.5,-195)
-main.BackgroundColor3 = fondo
+main.Name = "Main"
+main.Size = UDim2.new(0, 340, 0, 410)
+main.Position = UDim2.new(0.5, -170, 0.5, -205)
+main.BackgroundColor3 = Color3.fromRGB(25, 25, 35)
+main.BorderSizePixel = 0
 main.Parent = gui
-Instance.new("UICorner",main).CornerRadius = UDim.new(0,12)
 
-local header = Instance.new("TextLabel")
-header.Size = UDim2.new(1,-85,0,45)
-header.Position = UDim2.new(0,10,0,0)
-header.BackgroundTransparency = 1
-header.Text = "MEGADIEGOOFICIAL 6.2"
-header.TextColor3 = blanco
-header.Font = Enum.Font.GothamBold
-header.TextSize = 16
-header.Parent = main
+local corner = Instance.new("UICorner")
+corner.CornerRadius = UDim.new(0, 12)
+corner.Parent = main
 
--- MINIMIZAR
+local stroke = Instance.new("UIStroke")
+stroke.Color = Color3.fromRGB(90, 90, 150)
+stroke.Thickness = 1.5
+stroke.Parent = main
 
-local minimizar = Instance.new("TextButton")
-minimizar.Size = UDim2.new(0,35,0,30)
-minimizar.Position = UDim2.new(1,-75,0,7)
-minimizar.Text = "-"
-minimizar.TextSize = 22
-minimizar.BackgroundColor3 = azul
-minimizar.TextColor3 = blanco
-minimizar.Parent = main
-Instance.new("UICorner",minimizar).CornerRadius = UDim.new(0,7)
+-- TITULO
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1, -90, 0, 38)
+title.Position = UDim2.new(0, 10, 0, 5)
+title.BackgroundTransparency = 1
+title.Text = "MEGADIEGOOFICIAL HUB 6.4"
+title.TextColor3 = Color3.fromRGB(255, 255, 255)
+title.TextSize = 16
+title.Font = Enum.Font.GothamBold
+title.TextXAlignment = Enum.TextXAlignment.Left
+title.Parent = main
 
--- CERRAR
+-- BOTON MINIMIZAR
+local mini = Instance.new("TextButton")
+mini.Size = UDim2.new(0, 32, 0, 30)
+mini.Position = UDim2.new(1, -75, 0, 8)
+mini.Text = "-"
+mini.TextSize = 22
+mini.Font = Enum.Font.GothamBold
+mini.BackgroundColor3 = Color3.fromRGB(65, 65, 90)
+mini.TextColor3 = Color3.new(1, 1, 1)
+mini.Parent = main
+Instance.new("UICorner", mini).CornerRadius = UDim.new(0, 7)
 
-local cerrar = Instance.new("TextButton")
-cerrar.Size = UDim2.new(0,35,0,30)
-cerrar.Position = UDim2.new(1,-35,0,7)
-cerrar.Text = "X"
-cerrar.TextSize = 16
-cerrar.BackgroundColor3 = Color3.fromRGB(190,45,45)
-cerrar.TextColor3 = blanco
-cerrar.Parent = main
-Instance.new("UICorner",cerrar).CornerRadius = UDim.new(0,7)
+-- BOTON CERRAR
+local close = Instance.new("TextButton")
+close.Size = UDim2.new(0, 32, 0, 30)
+close.Position = UDim2.new(1, -38, 0, 8)
+close.Text = "X"
+close.TextSize = 15
+close.Font = Enum.Font.GothamBold
+close.BackgroundColor3 = Color3.fromRGB(170, 45, 55)
+close.TextColor3 = Color3.new(1, 1, 1)
+close.Parent = main
+Instance.new("UICorner", close).CornerRadius = UDim.new(0, 7)
 
--- MENU
+-- BARRA DE CARGA
+local loadText = Instance.new("TextLabel")
+loadText.Size = UDim2.new(1, -20, 0, 18)
+loadText.Position = UDim2.new(0, 10, 0, 43)
+loadText.BackgroundTransparency = 1
+loadText.Text = "CARGANDO... 0.0%"
+loadText.TextColor3 = Color3.fromRGB(100, 200, 255)
+loadText.TextSize = 11
+loadText.Font = Enum.Font.GothamBold
+loadText.TextXAlignment = Enum.TextXAlignment.Left
+loadText.Parent = main
 
-local menu = Instance.new("Frame")
-menu.Size = UDim2.new(1,-20,0,42)
-menu.Position = UDim2.new(0,10,0,50)
-menu.BackgroundTransparency = 1
-menu.Parent = main
+local barBack = Instance.new("Frame")
+barBack.Size = UDim2.new(1, -20, 0, 8)
+barBack.Position = UDim2.new(0, 10, 0, 64)
+barBack.BackgroundColor3 = Color3.fromRGB(55, 55, 65)
+barBack.BorderSizePixel = 0
+barBack.Parent = main
+Instance.new("UICorner", barBack).CornerRadius = UDim.new(1, 0)
 
-local function crearBoton(nombre,x)
-    local b = Instance.new("TextButton")
-    b.Size = UDim2.new(0,95,0,35)
-    b.Position = UDim2.new(0,x,0,0)
-    b.BackgroundColor3 = azul
-    b.TextColor3 = blanco
-    b.Text = nombre
-    b.TextSize = 13
-    b.Font = Enum.Font.GothamBold
-    b.Parent = menu
-    Instance.new("UICorner",b).CornerRadius = UDim.new(0,7)
-    return b
-end
+local bar = Instance.new("Frame")
+bar.Size = UDim2.new(0, 0, 1, 0)
+bar.BackgroundColor3 = Color3.fromRGB(0, 170, 255)
+bar.BorderSizePixel = 0
+bar.Parent = barBack
+Instance.new("UICorner", bar).CornerRadius = UDim.new(1, 0)
 
-local inicioBtn = crearBoton("Inicio",0)
-local ajustesBtn = crearBoton("Ajustes",105)
-local infoBtn = crearBoton("Info",210)
+-- PESTAÑAS
+local tabs = Instance.new("Frame")
+tabs.Size = UDim2.new(1, -20, 0, 38)
+tabs.Position = UDim2.new(0, 10, 0, 82)
+tabs.BackgroundTransparency = 1
+tabs.Parent = main
+
+local tabLayout = Instance.new("UIListLayout")
+tabLayout.FillDirection = Enum.FillDirection.Horizontal
+tabLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+tabLayout.Padding = UDim.new(0, 5)
+tabLayout.Parent = tabs
 
 -- CONTENIDO
+local content = Instance.new("ScrollingFrame")
+content.Size = UDim2.new(1, -20, 1, -135)
+content.Position = UDim2.new(0, 10, 0, 125)
+content.BackgroundColor3 = Color3.fromRGB(35, 35, 48)
+content.BorderSizePixel = 0
+content.ScrollBarThickness = 4
+content.CanvasSize = UDim2.new(0, 0, 0, 0)
+content.Parent = main
+Instance.new("UICorner", content).CornerRadius = UDim.new(0, 8)
 
-local contenido = Instance.new("Frame")
-contenido.Size = UDim2.new(1,-20,1,-105)
-contenido.Position = UDim2.new(0,10,0,95)
-contenido.BackgroundColor3 = panel
-contenido.ClipsDescendants = true
-contenido.Parent = main
-Instance.new("UICorner",contenido).CornerRadius = UDim.new(0,9)
+local layout = Instance.new("UIListLayout")
+layout.Padding = UDim.new(0, 7)
+layout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+layout.Parent = content
 
-local function limpiar()
-    for _,v in pairs(contenido:GetChildren()) do
-        v:Destroy()
-    end
-end
+layout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
+    content.CanvasSize = UDim2.new(0, 0, 0, layout.AbsoluteContentSize.Y + 15)
+end)
 
-local function texto(mensaje,y,altura)
-    local t = Instance.new("TextLabel")
-    t.Size = UDim2.new(1,-20,0,altura or 40)
-    t.Position = UDim2.new(0,10,0,y)
-    t.BackgroundTransparency = 1
-    t.Text = mensaje
-    t.TextColor3 = blanco
-    t.TextSize = 14
-    t.Font = Enum.Font.Gotham
-    t.TextWrapped = true
-    t.Parent = contenido
-    return t
-end
-
-local function botonAjuste(nombre,y)
-    local b = Instance.new("TextButton")
-    b.Size = UDim2.new(1,-30,0,43)
-    b.Position = UDim2.new(0,15,0,y)
-    b.BackgroundColor3 = azul
-    b.TextColor3 = blanco
-    b.TextSize = 13
-    b.Font = Enum.Font.GothamBold
-    b.Parent = contenido
-    Instance.new("UICorner",b).CornerRadius = UDim.new(0,7)
-    b.Text = nombre
-    return b
-end
-
--- INICIO
-
-local function mostrarInicio()
-    limpiar()
-    texto("¡BIENVENIDO A MEGADIEGOOFICIAL!",15,40)
-    texto("Versión: 6.2",65,30)
-    texto("Creador: DIEGOTOPA865",105,30)
-    texto("Asistente: DIEGOIA",145,30)
-    texto("Sistema cargado correctamente.",190,40)
-end
-
--- AJUSTES FUNCIONALES
-
-local function mostrarAjustes()
-    limpiar()
-
-    texto("AJUSTES DEL SCRIPT",10,35)
-
-    local toggleNoti = botonAjuste("",60)
-    local toggleTema = botonAjuste("",115)
-    local restablecer = botonAjuste("RESTABLECER AJUSTES",170)
-
-    local function actualizar()
-        toggleNoti.Text = "Notificaciones: " ..
-            (notificaciones and "ACTIVADAS" or "DESACTIVADAS")
-
-        toggleTema.Text = "Tema: " ..
-            (temaOscuro and "OSCURO" or "CLARO")
-
-        toggleTema.BackgroundColor3 = temaOscuro and azul
-            or Color3.fromRGB(80,150,100)
-    end
-
-    actualizar()
-
-    toggleNoti.Activated:Connect(function()
-        notificaciones = not notificaciones
-        actualizar()
-        aviso("Ajuste de notificaciones actualizado")
-    end)
-
-    toggleTema.Activated:Connect(function()
-        temaOscuro = not temaOscuro
-
-        if temaOscuro then
-            fondo = Color3.fromRGB(20,20,28)
-            panel = Color3.fromRGB(32,32,44)
-        else
-            fondo = Color3.fromRGB(225,230,240)
-            panel = Color3.fromRGB(245,245,250)
+local function clearContent()
+    for _, item in ipairs(content:GetChildren()) do
+        if item:IsA("TextButton") or item:IsA("TextLabel") then
+            item:Destroy()
         end
-
-        main.BackgroundColor3 = fondo
-        contenido.BackgroundColor3 = panel
-        actualizar()
-        aviso("Tema actualizado")
-    end)
-
-    restablecer.Activated:Connect(function()
-        notificaciones = true
-        temaOscuro = true
-        fondo = Color3.fromRGB(20,20,28)
-        panel = Color3.fromRGB(32,32,44)
-        main.BackgroundColor3 = fondo
-        contenido.BackgroundColor3 = panel
-        actualizar()
-        aviso("Ajustes restablecidos")
-    end)
-
-    texto("Configura tu interfaz aquí.",225,35)
+    end
 end
 
--- INFORMACION
-
-local function mostrarInfo()
-    limpiar()
-    texto("INFORMACIÓN",15,35)
-    texto("MEGADIEGOOFICIAL HUB 6.2",65,30)
-    texto("Creado por DIEGOTOPA865",105,30)
-    texto("Asistente: DIEGOIA",145,30)
-    texto("Interfaz para Android y PC",185,30)
-    texto("Gracias por utilizar el hub.",225,40)
+local function makeLabel(text)
+    local label = Instance.new("TextLabel")
+    label.Size = UDim2.new(1, -14, 0, 34)
+    label.BackgroundColor3 = Color3.fromRGB(48, 48, 65)
+    label.TextColor3 = Color3.new(1, 1, 1)
+    label.Text = text
+    label.TextSize = 13
+    label.Font = Enum.Font.Gotham
+    label.Parent = content
+    Instance.new("UICorner", label).CornerRadius = UDim.new(0, 7)
+    return label
 end
 
-inicioBtn.Activated:Connect(mostrarInicio)
-ajustesBtn.Activated:Connect(mostrarAjustes)
-infoBtn.Activated:Connect(mostrarInfo)
+local function makeButton(text, callback)
+    local button = Instance.new("TextButton")
+    button.Size = UDim2.new(1, -14, 0, 38)
+    button.BackgroundColor3 = Color3.fromRGB(65, 75, 115)
+    button.TextColor3 = Color3.new(1, 1, 1)
+    button.Text = text
+    button.TextSize = 13
+    button.Font = Enum.Font.GothamBold
+    button.Parent = content
+    Instance.new("UICorner", button).CornerRadius = UDim.new(0, 7)
+    button.MouseButton1Click:Connect(callback)
+    return button
+end
 
--- ABRIR Y MINIMIZAR
+local function showHome()
+    clearContent()
+    makeLabel("¡Bienvenido a MEGADIEGOOFICIAL!")
+    makeLabel("Creador: DIEGOTOPA865")
+    makeLabel("Asistente: DIEGOIA")
+    makeLabel("Version: 6.4")
+    makeLabel("Plataforma: Android + PC")
+    makeLabel("Selecciona una pestaña para continuar.")
+end
 
-local abrir = Instance.new("TextButton")
-abrir.Size = UDim2.new(0,125,0,42)
-abrir.Position = UDim2.new(0,15,0.5,-21)
-abrir.BackgroundColor3 = azul
-abrir.TextColor3 = blanco
-abrir.Text = "ABRIR HUB"
-abrir.TextSize = 15
-abrir.Font = Enum.Font.GothamBold
-abrir.Visible = false
-abrir.Parent = gui
-Instance.new("UICorner",abrir).CornerRadius = UDim.new(0,9)
+local function showTools()
+    clearContent()
+    makeLabel("HERRAMIENTAS")
+    local fpsLabel = makeLabel("FPS: calculando...")
+    local coordLabel = makeLabel("Coordenadas: esperando personaje...")
 
-minimizar.Activated:Connect(function()
+    task.spawn(function()
+        while fpsLabel.Parent and gui.Parent do
+            local fps = math.floor(1 / math.max(RunService.RenderStepped:Wait(), 0.001))
+            fpsLabel.Text = "FPS: " .. tostring(fps)
+        end
+    end)
+
+    task.spawn(function()
+        while coordLabel.Parent and gui.Parent do
+            local character = player.Character
+            local root = character and character:FindFirstChild("HumanoidRootPart")
+            if root then
+                local p = root.Position
+                coordLabel.Text = string.format(
+                    "X: %.1f | Y: %.1f | Z: %.1f",
+                    p.X, p.Y, p.Z
+                )
+            else
+                coordLabel.Text = "Coordenadas: esperando personaje..."
+            end
+            task.wait(0.5)
+        end
+    end)
+
+    makeButton("REAPARECER", function()
+        local character = player.Character
+        local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+        if humanoid then
+            humanoid.Health = 0
+        end
+    end)
+
+    makeLabel("Las funciones de juego deben estar autorizadas por el servidor.")
+end
+
+local function showSettings()
+    clearContent()
+    makeLabel("AJUSTES DEL HUB")
+
+    makeButton("CAMBIAR TEMA: OSCURO / CLARO", function()
+        darkTheme = not darkTheme
+        if darkTheme then
+            main.BackgroundColor3 = Color3.fromRGB(25, 25, 35)
+            content.BackgroundColor3 = Color3.fromRGB(35, 35, 48)
+        else
+            main.BackgroundColor3 = Color3.fromRGB(220, 225, 240)
+            content.BackgroundColor3 = Color3.fromRGB(240, 240, 250)
+        end
+    end)
+
+    makeButton("VELOCIDAD DE CARGA: 0.3 SEGUNDOS", function()
+        loadingSpeed = 0.3
+    end)
+
+    makeButton("VELOCIDAD DE CARGA: 0.4 SEGUNDOS", function()
+        loadingSpeed = 0.4
+    end)
+
+    makeButton("RESTAURAR AJUSTES", function()
+        darkTheme = true
+        loadingSpeed = 0.3
+        main.BackgroundColor3 = Color3.fromRGB(25, 25, 35)
+        content.BackgroundColor3 = Color3.fromRGB(35, 35, 48)
+    end)
+
+    makeLabel("La barra avanza de 0.1% en 0.1%.")
+    makeLabel("El tiempo total depende de la velocidad elegida.")
+end
+
+local function showInfo()
+    clearContent()
+    makeLabel("INFORMACION")
+    makeLabel("MEGADIEGOOFICIAL HUB 6.4")
+    makeLabel("Creado por: DIEGOTOPA865")
+    makeLabel("Asistente: DIEGOIA")
+    makeLabel("Gracias por utilizar el hub.")
+end
+
+local function createTab(name, callback)
+    local button = Instance.new("TextButton")
+    button.Size = UDim2.new(0, 75, 0, 34)
+    button.BackgroundColor3 = Color3.fromRGB(65, 75, 115)
+    button.TextColor3 = Color3.new(1, 1, 1)
+    button.Text = name
+    button.TextSize = 11
+    button.Font = Enum.Font.GothamBold
+    button.Parent = tabs
+    Instance.new("UICorner", button).CornerRadius = UDim.new(0, 7)
+    button.MouseButton1Click:Connect(callback)
+end
+
+createTab("INICIO", showHome)
+createTab("HERRAM.", showTools)
+createTab("AJUSTES", showSettings)
+createTab("INFO", showInfo)
+
+showHome()
+
+-- MINIMIZAR Y RESTAURAR
+local reopen = Instance.new("TextButton")
+reopen.Size = UDim2.new(0, 115, 0, 38)
+reopen.Position = UDim2.new(0, 15, 0.5, 0)
+reopen.BackgroundColor3 = Color3.fromRGB(30, 100, 190)
+reopen.TextColor3 = Color3.new(1, 1, 1)
+reopen.Text = "ABRIR HUB"
+reopen.TextSize = 13
+reopen.Font = Enum.Font.GothamBold
+reopen.Visible = false
+reopen.Parent = gui
+Instance.new("UICorner", reopen).CornerRadius = UDim.new(0, 8)
+
+mini.MouseButton1Click:Connect(function()
+    minimized = true
     main.Visible = false
-    abrir.Visible = true
+    reopen.Visible = true
 end)
 
-abrir.Activated:Connect(function()
+reopen.MouseButton1Click:Connect(function()
+    minimized = false
     main.Visible = true
-    abrir.Visible = false
+    reopen.Visible = false
 end)
 
-cerrar.Activated:Connect(function()
+close.MouseButton1Click:Connect(function()
     gui:Destroy()
+end)
+
+-- MOVER VENTANA CON DEDO O MOUSE
+local dragging = false
+local dragStart
+local startPosition
+
+title.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1
+    or input.UserInputType == Enum.UserInputType.Touch then
+        dragging = true
+        dragStart = input.Position
+        startPosition = main.Position
+    end
+end)
+
+UserInputService.InputChanged:Connect(function(input)
+    if dragging and (
+        input.UserInputType == Enum.UserInputType.MouseMovement
+        or input.UserInputType == Enum.UserInputType.Touch
+    ) then
+        local delta = input.Position - dragStart
+        main.Position = UDim2.new(
+            startPosition.X.Scale,
+            startPosition.X.Offset + delta.X,
+            startPosition.Y.Scale,
+            startPosition.Y.Offset + delta.Y
+        )
+    end
+end)
+
+UserInputService.InputEnded:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1
+    or input.UserInputType == Enum.UserInputType.Touch then
+        dragging = false
+    end
+end)
+
+-- CARGA: 0.0% HASTA 100.0%
+task.spawn(function()
+    while progress < 100 do
+        progress = math.min(100, progress + 0.1)
+        loadText.Text = string.format("CARGANDO... %.1f%%", progress)
+
+        TweenService:Create(
+            bar,
+            TweenInfo.new(loadingSpeed, Enum.EasingStyle.Linear),
+            {Size = UDim2.new(progress / 100, 0, 1, 0)}
+        ):Play()
+
+        task.wait(loadingSpeed)
+    end
+
+    loadText.Text = "¡MEGADIEGOOFICIAL HUB 6.4 LISTO!"
 end)
 
 mostrarInicio()
 
-print("MEGADIEGOOFICIAL HUB 6.2 CARGADO")
+print("MEGADIEGOOFICIAL HUB 6.4 CARGADO")
