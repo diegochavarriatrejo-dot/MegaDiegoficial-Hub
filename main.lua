@@ -1,656 +1,708 @@
 
 --[[
 ========================================================
- MEGADIEGOOFICIAL HUB 7.6 NAVIDAD
- CREADOR: DIEGOTOPA865
- PLATAFORMA: ANDROID + iOS
- 64 PESTAÑAS
- INTERFAZ NAVIDEÑA AZUL NEON
+       MEGADIEGOOFICIAL HUB 7.7 NAVIDAD
+       CREADOR: DIEGOTOPA865
+       PLATAFORMA: ANDROID + iOS
+       9 PESTAÑAS
+       INTERFAZ NAVIDEÑA AZUL NEON
 ========================================================
-
-Interfaz local. No incluye trampas, aimbot ni funciones
-para alterar partidas. La compatibilidad depende del
-entorno donde se ejecute.
 ]]
 
+-- SERVICIOS
 local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
-local UIS = game:GetService("UserInputService")
+local UserInputService = game:GetService("UserInputService")
 local RunService = game:GetService("RunService")
-local GuiService = game:GetService("GuiService")
 
 local Player = Players.LocalPlayer
 local PlayerGui = Player:WaitForChild("PlayerGui")
 
--- Evitar duplicados
-pcall(function()
-    local old = PlayerGui:FindFirstChild("MegaDiegoHub76")
-    if old then old:Destroy() end
-end)
-
---========================================================
 -- CONFIGURACIÓN
---========================================================
-
-local Config = {
-    Theme = "AZUL",
+local Settings = {
     Transparency = 0.12,
     TextSize = 14,
-    Snow = true,
-    Animations = true,
-    Notifications = true,
     Compact = false,
-    ShowDecorations = true,
-    ShowStatus = true
+    Animations = true,
+    Snow = true,
+    Notifications = true
 }
 
-local SavedConfig = {}
+local Colors = {
+    Background = Color3.fromRGB(8, 10, 20),
+    Panel = Color3.fromRGB(15, 20, 38),
+    Blue = Color3.fromRGB(0, 120, 255),
+    Cyan = Color3.fromRGB(0, 220, 255),
+    White = Color3.fromRGB(245, 250, 255),
+    Gray = Color3.fromRGB(160, 175, 195),
+    Green = Color3.fromRGB(50, 220, 130),
+    Red = Color3.fromRGB(255, 80, 90)
+}
+
+-- CATÁLOGO
+local PopularGames = {
+    "Brookhaven",
+    "Blox Fruits",
+    "Adopt Me",
+    "Grow a Garden",
+    "Murder Mystery 2",
+    "RIVALS",
+    "DOORS",
+    "Dress to Impress",
+    "Blade Ball",
+    "Natural Disaster Survival",
+    "Pet Simulator 99",
+    "Tower of Hell"
+}
+
+local LessPopularGames = {
+    "Work at a Pizza Place",
+    "Epic Minigames",
+    "Breaking Point",
+    "Flee the Facility",
+    "Super Bomb Survival",
+    "Flood Escape 2",
+    "Survive the Killer",
+    "The Mimic",
+    "Arsenal",
+    "Hide and Seek Extreme",
+    "Speed Run 4",
+    "Restaurant Tycoon 2"
+}
+
+local AllGames = {}
+for _, gameName in ipairs(PopularGames) do
+    table.insert(AllGames, gameName)
+end
+for _, gameName in ipairs(LessPopularGames) do
+    table.insert(AllGames, gameName)
+end
+
 local Favorites = {}
-local History = {}
-local CurrentPage = "Inicio de Mega"
-local CurrentAccent = Color3.fromRGB(0, 145, 255)
+local CurrentPage = "Inicio"
+local SelectedGame = "Ninguno"
+local SnowRunning = Settings.Snow
+local SearchText = ""
 
-local Themes = {
-    AZUL = Color3.fromRGB(0, 145, 255),
-    MORADO = Color3.fromRGB(155, 75, 255)
-}
+-- FUNCIONES AUXILIARES
+local function Create(className, properties, parent)
+    local object = Instance.new(className)
 
-local BackgroundColor = Color3.fromRGB(8, 12, 25)
-local PanelColor = Color3.fromRGB(13, 21, 39)
-local White = Color3.fromRGB(245, 249, 255)
-local Muted = Color3.fromRGB(165, 180, 205)
+    for property, value in pairs(properties or {}) do
+        object[property] = value
+    end
 
---========================================================
--- 64 PESTAÑAS
---========================================================
-
-local Pages = {
-    "Inicio de Mega",
-    "Herramientas de Mega",
-    "Jugador de Mega",
-    "Movimiento de Mega",
-    "Visuales de Mega",
-    "Protección de Mega",
-    "Ajustes de Mega",
-    "Temas de Mega",
-    "Favoritos de Mega",
-    "Interfaz de Mega",
-    "Notificaciones de Mega",
-    "Guardar de Mega",
-    "Cargar de Mega",
-    "Rendimiento de Mega",
-    "Información de Mega",
-    "Acerca de Mega",
-    "Controles de Mega",
-    "Navidad de Mega",
-    "Utilidades de Mega",
-    "Servidor de Mega",
-    "Internet de Mega",
-    "Sonido de Mega",
-    "Grabación de Mega",
-    "Capturas de Mega",
-    "Pantalla de Mega",
-    "Efectos de Mega",
-    "Animaciones de Mega",
-    "Navegación de Mega",
-    "Portapapeles de Mega",
-    "Historial de Mega",
-    "Buscador de Mega",
-    "Accesibilidad de Mega",
-    "Privacidad de Mega",
-    "Estadísticas de Mega",
-    "Limpieza de Mega",
-    "Registro de Mega",
-    "Ayuda de Mega",
-    "Créditos de Mega",
-    "Salir de Mega",
-    "Logros de Mega",
-    "Regalos de Mega",
-    "Personalización de Mega",
-    "Alertas de Mega",
-    "Modo móvil de Mega",
-    "Configuración avanzada de Mega",
-    "Estadísticas avanzadas de Mega",
-    "Complementos de Mega",
-    "Comunidad de Mega",
-    "Manual de Mega",
-    "Seguridad avanzada de Mega",
-    "Música de Mega",
-    "Modo nocturno de Mega",
-    "Efectos visuales de Mega",
-    "Limpiador de Mega",
-    "Buscar opciones de Mega",
-    "Centro de ayuda de Mega",
-    "Novedades de Mega",
-    "Favoritos avanzados de Mega",
-    "Centro de rendimiento de Mega",
-    "Efectos navideños de Mega",
-    "Papá Noel de Mega",
-    "Árbol navideño de Mega",
-    "Cofre de regalos de Mega",
-    "Estrellas navideñas de Mega"
-}
-
---========================================================
--- FUNCIONES DE INTERFAZ
---========================================================
-
-local function Corner(obj, radius)
-    local c = Instance.new("UICorner")
-    c.CornerRadius = UDim.new(0, radius or 10)
-    c.Parent = obj
-    return c
+    object.Parent = parent
+    return object
 end
 
-local function Stroke(obj, color, thickness)
-    local s = Instance.new("UIStroke")
-    s.Color = color or CurrentAccent
-    s.Thickness = thickness or 1
-    s.Parent = obj
-    return s
+local function AddCorner(object, radius)
+    Create("UICorner", {
+        CornerRadius = UDim.new(0, radius or 10)
+    }, object)
 end
 
-local function NewText(parent, text, size, color, height)
-    local label = Instance.new("TextLabel")
-    label.BackgroundTransparency = 1
-    label.Size = UDim2.new(1, 0, 0, height or 30)
-    label.Font = Enum.Font.Gotham
-    label.Text = text
-    label.TextColor3 = color or White
-    label.TextSize = size or Config.TextSize
-    label.TextWrapped = true
-    label.TextXAlignment = Enum.TextXAlignment.Left
-    label.Parent = parent
+local function AddStroke(object, color, thickness)
+    Create("UIStroke", {
+        Color = color or Colors.Blue,
+        Thickness = thickness or 1
+    }, object)
+end
+
+local function Notify(message)
+    if not Settings.Notifications then
+        return
+    end
+
+    local notification = Create("TextLabel", {
+        Name = "MegaNotification",
+        Size = UDim2.new(0.8, 0, 0, 42),
+        Position = UDim2.new(0.1, 0, 0.08, 0),
+        BackgroundColor3 = Colors.Panel,
+        BackgroundTransparency = 0.05,
+        Text = tostring(message),
+        TextColor3 = Colors.White,
+        TextSize = Settings.TextSize,
+        Font = Enum.Font.GothamBold,
+        TextWrapped = true,
+        ZIndex = 50
+    }, ScreenGui)
+
+    AddCorner(notification, 10)
+    AddStroke(notification, Colors.Cyan, 1)
+
+    task.delay(2.5, function()
+        if notification and notification.Parent then
+            notification:Destroy()
+        end
+    end)
+end
+
+-- INTERFAZ PRINCIPAL
+local ScreenGui = Create("ScreenGui", {
+    Name = "MegaDiegoOficialHub77",
+    ResetOnSpawn = false,
+    IgnoreGuiInset = true,
+    ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+}, PlayerGui)
+
+local Main = Create("Frame", {
+    Name = "Main",
+    Size = UDim2.new(0.92, 0, 0.78, 0),
+    Position = UDim2.new(0.04, 0, 0.11, 0),
+    BackgroundColor3 = Colors.Background,
+    BackgroundTransparency = Settings.Transparency,
+    BorderSizePixel = 0,
+    ClipsDescendants = true
+}, ScreenGui)
+
+AddCorner(Main, 15)
+AddStroke(Main, Colors.Blue, 2)
+
+-- ENCABEZADO
+local Header = Create("Frame", {
+    Name = "Header",
+    Size = UDim2.new(1, 0, 0, 55),
+    BackgroundColor3 = Colors.Panel,
+    BorderSizePixel = 0
+}, Main)
+
+local HeaderTitle = Create("TextLabel", {
+    Size = UDim2.new(0.72, 0, 1, 0),
+    Position = UDim2.new(0, 12, 0, 0),
+    BackgroundTransparency = 1,
+    Text = "🎄 MEGADIEGOOFICIAL 7.7",
+    TextColor3 = Colors.White,
+    TextSize = 17,
+    Font = Enum.Font.GothamBold,
+    TextXAlignment = Enum.TextXAlignment.Left
+}, Header)
+
+local MinimizeButton = Create("TextButton", {
+    Size = UDim2.new(0, 38, 0, 34),
+    Position = UDim2.new(1, -88, 0.5, -17),
+    BackgroundColor3 = Colors.Blue,
+    Text = "—",
+    TextColor3 = Colors.White,
+    TextSize = 20,
+    Font = Enum.Font.GothamBold
+}, Header)
+AddCorner(MinimizeButton, 8)
+
+local CloseButton = Create("TextButton", {
+    Size = UDim2.new(0, 38, 0, 34),
+    Position = UDim2.new(1, -44, 0.5, -17),
+    BackgroundColor3 = Colors.Red,
+    Text = "X",
+    TextColor3 = Colors.White,
+    TextSize = 16,
+    Font = Enum.Font.GothamBold
+}, Header)
+AddCorner(CloseButton, 8)
+
+-- MENÚ LATERAL
+local Sidebar = Create("ScrollingFrame", {
+    Name = "Sidebar",
+    Size = UDim2.new(0.31, 0, 1, -65),
+    Position = UDim2.new(0, 0, 0, 60),
+    BackgroundColor3 = Colors.Panel,
+    BackgroundTransparency = 0.1,
+    BorderSizePixel = 0,
+    ScrollBarThickness = 3,
+    ScrollBarImageColor3 = Colors.Cyan,
+    CanvasSize = UDim2.new(0, 0, 0, 0),
+    AutomaticCanvasSize = Enum.AutomaticSize.Y
+}, Main)
+
+Create("UIListLayout", {
+    Padding = UDim.new(0, 6),
+    SortOrder = Enum.SortOrder.LayoutOrder
+}, Sidebar)
+
+Create("UIPadding", {
+    PaddingTop = UDim.new(0, 8),
+    PaddingLeft = UDim.new(0, 6),
+    PaddingRight = UDim.new(0, 6),
+    PaddingBottom = UDim.new(0, 8)
+}, Sidebar)
+
+-- CONTENIDO
+local Content = Create("Frame", {
+    Name = "Content",
+    Size = UDim2.new(0.69, -5, 1, -65),
+    Position = UDim2.new(0.31, 5, 0, 60),
+    BackgroundTransparency = 1,
+    BorderSizePixel = 0
+}, Main)
+
+local PageTitle = Create("TextLabel", {
+    Size = UDim2.new(1, -15, 0, 38),
+    Position = UDim2.new(0, 10, 0, 0),
+    BackgroundTransparency = 1,
+    Text = "INICIO",
+    TextColor3 = Colors.Cyan,
+    TextSize = 17,
+    Font = Enum.Font.GothamBold,
+    TextXAlignment = Enum.TextXAlignment.Left
+}, Content)
+
+local PageScroll = Create("ScrollingFrame", {
+    Name = "PageScroll",
+    Size = UDim2.new(1, -10, 1, -45),
+    Position = UDim2.new(0, 5, 0, 42),
+    BackgroundTransparency = 1,
+    BorderSizePixel = 0,
+    ScrollBarThickness = 3,
+    ScrollBarImageColor3 = Colors.Cyan,
+    CanvasSize = UDim2.new(0, 0, 0, 0),
+    AutomaticCanvasSize = Enum.AutomaticSize.Y
+}, Content)
+
+Create("UIListLayout", {
+    Padding = UDim.new(0, 8),
+    SortOrder = Enum.SortOrder.LayoutOrder
+}, PageScroll)
+
+Create("UIPadding", {
+    PaddingTop = UDim.new(0, 5),
+    PaddingLeft = UDim.new(0, 5),
+    PaddingRight = UDim.new(0, 5),
+    PaddingBottom = UDim.new(0, 12)
+}, PageScroll)
+
+-- BOTONES Y TARJETAS
+local function ClearContent()
+    for _, child in ipairs(PageScroll:GetChildren()) do
+        if child:IsA("GuiObject") and child.Name ~= "UIListLayout"
+            and child.Name ~= "UIPadding" then
+            child:Destroy()
+        end
+    end
+end
+
+local function AddLabel(text)
+    local label = Create("TextLabel", {
+        Size = UDim2.new(1, -5, 0, 38),
+        BackgroundTransparency = 1,
+        Text = tostring(text),
+        TextColor3 = Colors.White,
+        TextSize = Settings.TextSize,
+        Font = Enum.Font.Gotham,
+        TextWrapped = true,
+        TextXAlignment = Enum.TextXAlignment.Left
+    }, PageScroll)
+
     return label
 end
 
-local function NewButton(parent, text, callback)
-    local button = Instance.new("TextButton")
-    button.Size = UDim2.new(1, 0, 0, 39)
-    button.BackgroundColor3 = CurrentAccent
-    button.BackgroundTransparency = 0.08
-    button.Text = text
-    button.TextColor3 = White
-    button.Font = Enum.Font.GothamSemibold
-    button.TextSize = Config.TextSize
-    button.TextWrapped = true
-    button.AutoButtonColor = true
-    button.Parent = parent
-    Corner(button, 9)
+local function AddButton(text, callback)
+    local button = Create("TextButton", {
+        Size = UDim2.new(1, -5, 0, 42),
+        BackgroundColor3 = Colors.Panel,
+        BackgroundTransparency = 0.05,
+        Text = tostring(text),
+        TextColor3 = Colors.White,
+        TextSize = Settings.TextSize,
+        Font = Enum.Font.GothamBold,
+        TextWrapped = true,
+        AutoButtonColor = true
+    }, PageScroll)
+
+    AddCorner(button, 9)
+    AddStroke(button, Colors.Blue, 1)
 
     button.Activated:Connect(function()
         if callback then
-            local ok, err = pcall(callback)
-            if not ok then warn("[Mega Hub] "..tostring(err)) end
+            callback()
         end
     end)
 
     return button
 end
 
-local function NewCard(parent, title, description)
-    local card = Instance.new("Frame")
-    card.Size = UDim2.new(1, 0, 0, 76)
-    card.BackgroundColor3 = PanelColor
-    card.BackgroundTransparency = 0.05
-    card.Parent = parent
-    Corner(card, 10)
-    Stroke(card, CurrentAccent, 1)
+local function AddGameCard(gameName)
+    local card = Create("Frame", {
+        Size = UDim2.new(1, -5, 0, 74),
+        BackgroundColor3 = Colors.Panel,
+        BorderSizePixel = 0
+    }, PageScroll)
 
-    local t = NewText(card, title, Config.TextSize + 1, White, 28)
-    t.Position = UDim2.fromOffset(10, 5)
-    t.Size = UDim2.new(1, -20, 0, 27)
+    AddCorner(card, 9)
+    AddStroke(card, Colors.Blue, 1)
 
-    local d = NewText(card, description, Config.TextSize - 2, Muted, 35)
-    d.Position = UDim2.fromOffset(10, 35)
-    d.Size = UDim2.new(1, -20, 0, 35)
+    Create("TextLabel", {
+        Size = UDim2.new(0.65, 0, 1, 0),
+        Position = UDim2.new(0, 10, 0, 0),
+        BackgroundTransparency = 1,
+        Text = "🎮 " .. gameName,
+        TextColor3 = Colors.White,
+        TextSize = Settings.TextSize,
+        Font = Enum.Font.GothamBold,
+        TextXAlignment = Enum.TextXAlignment.Left,
+        TextWrapped = true
+    }, card)
 
-    return card
-end
+    local favoriteButton = Create("TextButton", {
+        Size = UDim2.new(0, 38, 0, 34),
+        Position = UDim2.new(1, -88, 0.5, -17),
+        BackgroundColor3 = Colors.Blue,
+        Text = Favorites[gameName] and "★" or "☆",
+        TextColor3 = Colors.White,
+        TextSize = 20,
+        Font = Enum.Font.GothamBold
+    }, card)
 
-local function Notify(message)
-    if not Config.Notifications then return end
-    print("[MEGADIEGOOFICIAL] "..message)
-    if not MainGui then return end
+    AddCorner(favoriteButton, 8)
 
-    local note = Instance.new("TextLabel")
-    note.Size = UDim2.new(0.8, 0, 0, 42)
-    note.Position = UDim2.new(0.1, 0, 0.08, 0)
-    note.BackgroundColor3 = CurrentAccent
-    note.TextColor3 = White
-    note.Font = Enum.Font.GothamBold
-    note.TextSize = 14
-    note.Text = message
-    note.ZIndex = 50
-    note.Parent = MainGui
-    Corner(note, 10)
+    favoriteButton.Activated:Connect(function()
+        if Favorites[gameName] then
+            Favorites[gameName] = nil
+            favoriteButton.Text = "☆"
+            Notify("Quitado de favoritos")
+        else
+            Favorites[gameName] = true
+            favoriteButton.Text = "★"
+            Notify("Añadido a favoritos")
+        end
+    end)
 
-    task.delay(2.5, function()
-        if note then note:Destroy() end
+    local selectButton = Create("TextButton", {
+        Size = UDim2.new(0, 42, 0, 34),
+        Position = UDim2.new(1, -44, 0.5, -17),
+        BackgroundColor3 = Colors.Blue,
+        Text = "➜",
+        TextColor3 = Colors.White,
+        TextSize = 18,
+        Font = Enum.Font.GothamBold
+    }, card)
+
+    AddCorner(selectButton, 8)
+
+    selectButton.Activated:Connect(function()
+        SelectedGame = gameName
+        Notify("Juego seleccionado: " .. gameName)
     end)
 end
 
---========================================================
--- PANTALLA DE CARGA
---========================================================
+-- BUSCADOR
+local function AddSearchBox()
+    local search = Create("TextBox", {
+        Size = UDim2.new(1, -5, 0, 40),
+        BackgroundColor3 = Colors.Panel,
+        Text = SearchText,
+        PlaceholderText = "Buscar juego...",
+        PlaceholderColor3 = Colors.Gray,
+        TextColor3 = Colors.White,
+        TextSize = Settings.TextSize,
+        Font = Enum.Font.Gotham,
+        ClearTextOnFocus = false
+    }, PageScroll)
 
-local LoadingGui = Instance.new("ScreenGui")
-LoadingGui.Name = "MegaLoading76"
-LoadingGui.IgnoreGuiInset = true
-LoadingGui.ResetOnSpawn = false
-LoadingGui.DisplayOrder = 1000
-LoadingGui.Parent = PlayerGui
+    AddCorner(search, 8)
+    AddStroke(search, Colors.Cyan, 1)
 
-local LoadingBackground = Instance.new("Frame")
-LoadingBackground.Size = UDim2.fromScale(1, 1)
-LoadingBackground.BackgroundColor3 = Color3.fromRGB(3, 7, 17)
-LoadingBackground.Parent = LoadingGui
-
-local LoadingTitle = Instance.new("TextLabel")
-LoadingTitle.Size = UDim2.new(0.9, 0, 0, 55)
-LoadingTitle.Position = UDim2.new(0.05, 0, 0.34, 0)
-LoadingTitle.BackgroundTransparency = 1
-LoadingTitle.Text = "MEGADIEGOOFICIAL"
-LoadingTitle.TextColor3 = Color3.fromRGB(60, 175, 255)
-LoadingTitle.Font = Enum.Font.GothamBlack
-LoadingTitle.TextScaled = true
-LoadingTitle.Parent = LoadingBackground
-
-local LoadingSubtitle = Instance.new("TextLabel")
-LoadingSubtitle.Size = UDim2.new(0.9, 0, 0, 35)
-LoadingSubtitle.Position = UDim2.new(0.05, 0, 0.42, 0)
-LoadingSubtitle.BackgroundTransparency = 1
-LoadingSubtitle.Text = "HUB 7.6 NAVIDAD"
-LoadingSubtitle.TextColor3 = White
-LoadingSubtitle.Font = Enum.Font.GothamBold
-LoadingSubtitle.TextScaled = true
-LoadingSubtitle.Parent = LoadingBackground
-
-local LoadingBarBack = Instance.new("Frame")
-LoadingBarBack.Size = UDim2.new(0.78, 0, 0, 16)
-LoadingBarBack.Position = UDim2.new(0.11, 0, 0.54, 0)
-LoadingBarBack.BackgroundColor3 = Color3.fromRGB(30, 40, 60)
-LoadingBarBack.Parent = LoadingBackground
-Corner(LoadingBarBack, 20)
-
-local LoadingBar = Instance.new("Frame")
-LoadingBar.Size = UDim2.new(0, 0, 1, 0)
-LoadingBar.BackgroundColor3 = Color3.fromRGB(0, 160, 255)
-LoadingBar.Parent = LoadingBarBack
-Corner(LoadingBar, 20)
-
-local LoadingPercent = Instance.new("TextLabel")
-LoadingPercent.Size = UDim2.new(0.8, 0, 0, 35)
-LoadingPercent.Position = UDim2.new(0.1, 0, 0.59, 0)
-LoadingPercent.BackgroundTransparency = 1
-LoadingPercent.Text = "0%"
-LoadingPercent.TextColor3 = White
-LoadingPercent.Font = Enum.Font.GothamBold
-LoadingPercent.TextSize = 18
-LoadingPercent.Parent = LoadingBackground
-
-local LoadingStatus = Instance.new("TextLabel")
-LoadingStatus.Size = UDim2.new(0.9, 0, 0, 30)
-LoadingStatus.Position = UDim2.new(0.05, 0, 0.66, 0)
-LoadingStatus.BackgroundTransparency = 1
-LoadingStatus.Text = "Preparando Mega..."
-LoadingStatus.TextColor3 = Muted
-LoadingStatus.Font = Enum.Font.Gotham
-LoadingStatus.TextSize = 13
-LoadingStatus.Parent = LoadingBackground
-
-for i = 1, 100 do
-    LoadingPercent.Text = i.."%"
-    LoadingBar:TweenSize(
-        UDim2.new(i / 100, 0, 1, 0),
-        Enum.EasingDirection.Out,
-        Enum.EasingStyle.Linear,
-        0.1,
-        true
-    )
-    if i < 35 then
-        LoadingStatus.Text = "Preparando interfaz..."
-    elseif i < 70 then
-        LoadingStatus.Text = "Cargando herramientas..."
-    else
-        LoadingStatus.Text = "Finalizando..."
-    end
-    task.wait(0.1)
+    search:GetPropertyChangedSignal("Text"):Connect(function()
+        SearchText = search.Text
+    end)
 end
 
-LoadingStatus.Text = "¡CARGADO!"
-task.wait(0.5)
-LoadingGui:Destroy()
+-- PÁGINAS
+local function ShowPage(pageName)
+    CurrentPage = pageName
+    PageTitle.Text = string.upper(pageName)
+    ClearContent()
 
---========================================================
--- INTERFAZ PRINCIPAL
---========================================================
+    if pageName == "Inicio" then
+        AddLabel("🎄 ¡Bienvenido a MEGADIEGOOFICIAL HUB 7.7!")
+        AddLabel("❄️ Edición especial de Navidad")
+        AddLabel("Creador: DIEGOTOPA865")
+        AddLabel("Plataforma: Android + iOS")
+        AddLabel("Selecciona una pestaña para comenzar.")
+        AddLabel("Estado: INTERFAZ CARGADA")
+        AddButton("🎮 Ver juegos populares", function()
+            ShowPage("Juegos populares")
+        end)
+        AddButton("⭐ Ver mis favoritos", function()
+            ShowPage("Favoritos")
+        end)
+        AddButton("⚙️ Abrir ajustes", function()
+            ShowPage("Ajustes del script")
+        end)
 
-MainGui = Instance.new("ScreenGui")
-MainGui.Name = "MegaDiegoHub76"
-MainGui.ResetOnSpawn = false
-MainGui.IgnoreGuiInset = true
-MainGui.DisplayOrder = 20
-MainGui.Parent = PlayerGui
+    elseif pageName == "Juegos populares" then
+        AddLabel("🔥 JUEGOS POPULARES")
+        AddSearchBox()
 
-local OpenButton = Instance.new("TextButton")
-OpenButton.Name = "MegaOpen"
-OpenButton.Size = UDim2.fromOffset(55, 55)
-OpenButton.Position = UDim2.new(0, 12, 0.45, 0)
-OpenButton.BackgroundColor3 = CurrentAccent
-OpenButton.Text = "🎄"
-OpenButton.TextSize = 25
-OpenButton.TextColor3 = White
-OpenButton.Parent = MainGui
-Corner(OpenButton, 18)
-Stroke(OpenButton, White, 1)
+        for _, gameName in ipairs(PopularGames) do
+            AddGameCard(gameName)
+        end
 
-local Main = Instance.new("Frame")
-Main.Name = "MainWindow"
-Main.Size = UDim2.new(0.94, 0, 0.82, 0)
-Main.Position = UDim2.new(0.03, 0, 0.09, 0)
-Main.BackgroundColor3 = BackgroundColor
-Main.BackgroundTransparency = Config.Transparency
-Main.Visible = true
-Main.Parent = MainGui
-Corner(Main, 14)
-Stroke(Main, CurrentAccent, 2)
+    elseif pageName == "Juegos menos populares" then
+        AddLabel("🎮 OTROS JUEGOS")
+        AddSearchBox()
 
-local Header = Instance.new("Frame")
-Header.Size = UDim2.new(1, 0, 0, 55)
-Header.BackgroundColor3 = Color3.fromRGB(5, 17, 35)
-Header.BackgroundTransparency = 0.05
-Header.Parent = Main
-Corner(Header, 12)
+        for _, gameName in ipairs(LessPopularGames) do
+            AddGameCard(gameName)
+        end
 
-local HeaderTitle = NewText(
-    Header,
-    "🎄 MEGADIEGOOFICIAL HUB 7.6",
-    16,
-    White,
-    35
-)
-HeaderTitle.Position = UDim2.fromOffset(10, 7)
-HeaderTitle.Size = UDim2.new(1, -65, 0, 35)
-HeaderTitle.Font = Enum.Font.GothamBlack
+    elseif pageName == "Todos los juegos" then
+        AddLabel("📚 CATÁLOGO COMPLETO")
+        AddSearchBox()
 
-local CloseButton = Instance.new("TextButton")
-CloseButton.Size = UDim2.fromOffset(38, 38)
-CloseButton.Position = UDim2.new(1, -45, 0, 8)
-CloseButton.BackgroundColor3 = Color3.fromRGB(190, 45, 65)
-CloseButton.Text = "X"
-CloseButton.TextColor3 = White
-CloseButton.Font = Enum.Font.GothamBold
-CloseButton.TextSize = 16
-CloseButton.Parent = Header
-Corner(CloseButton, 9)
+        for _, gameName in ipairs(AllGames) do
+            AddGameCard(gameName)
+        end
 
-local Sidebar = Instance.new("Frame")
-Sidebar.Position = UDim2.fromOffset(7, 62)
-Sidebar.Size = UDim2.new(0.34, -9, 1, -70)
-Sidebar.BackgroundColor3 = PanelColor
-Sidebar.BackgroundTransparency = 0.05
-Sidebar.Parent = Main
-Corner(Sidebar, 10)
-
-local SideScroll = Instance.new("ScrollingFrame")
-SideScroll.Size = UDim2.new(1, -8, 1, -8)
-SideScroll.Position = UDim2.fromOffset(4, 4)
-SideScroll.BackgroundTransparency = 1
-SideScroll.BorderSizePixel = 0
-SideScroll.ScrollBarThickness = 3
-SideScroll.CanvasSize = UDim2.new(0, 0, 0, 0)
-SideScroll.Parent = Sidebar
-
-local SideLayout = Instance.new("UIListLayout")
-SideLayout.Padding = UDim.new(0, 5)
-SideLayout.SortOrder = Enum.SortOrder.LayoutOrder
-SideLayout.Parent = SideScroll
-
-local Content = Instance.new("Frame")
-Content.Position = UDim2.new(0.34, 4, 0, 62)
-Content.Size = UDim2.new(0.66, -11, 1, -70)
-Content.BackgroundColor3 = PanelColor
-Content.BackgroundTransparency = 0.05
-Content.Parent = Main
-Corner(Content, 10)
-
-local ContentScroll = Instance.new("ScrollingFrame")
-ContentScroll.Size = UDim2.new(1, -12, 1, -12)
-ContentScroll.Position = UDim2.fromOffset(6, 6)
-ContentScroll.BackgroundTransparency = 1
-ContentScroll.BorderSizePixel = 0
-ContentScroll.ScrollBarThickness = 3
-ContentScroll.CanvasSize = UDim2.new(0, 0, 0, 0)
-ContentScroll.Parent = Content
-
-local ContentLayout = Instance.new("UIListLayout")
-ContentLayout.Padding = UDim.new(0, 8)
-ContentLayout.SortOrder = Enum.SortOrder.LayoutOrder
-ContentLayout.Parent = ContentScroll
-
-local function UpdateCanvas()
-    SideScroll.CanvasSize = UDim2.new(0, 0, 0, SideLayout.AbsoluteContentSize.Y + 10)
-    ContentScroll.CanvasSize = UDim2.new(0, 0, 0, ContentLayout.AbsoluteContentSize.Y + 15)
-end
-
-SideLayout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(UpdateCanvas)
-ContentLayout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(UpdateCanvas)
-
---========================================================
--- ACTUALIZAR APARIENCIA
---========================================================
-
-local function ApplyAppearance()
-    CurrentAccent = Themes[Config.Theme] or Themes.AZUL
-
-    Main.BackgroundTransparency = Config.Transparency
-    Main.BackgroundColor3 = BackgroundColor
-    Stroke(Main, CurrentAccent, 2)
-
-    OpenButton.BackgroundColor3 = CurrentAccent
-    HeaderTitle.TextSize = Config.TextSize + 2
-
-    for _, obj in ipairs(MainGui:GetDescendants()) do
-        if obj:IsA("TextLabel") or obj:IsA("TextButton") then
-            if obj ~= CloseButton then
-                obj.TextSize = Config.TextSize
+    elseif pageName == "Ajustes del juego" then
+        AddLabel("⚙️ AJUSTES DEL JUEGO")
+        AddLabel("Juego seleccionado: " .. SelectedGame)
+        AddLabel("Estos controles son informativos y no modifican partidas.")
+        AddButton("📋 Copiar nombre del juego", function()
+            if setclipboard then
+                pcall(setclipboard, SelectedGame)
+                Notify("Nombre copiado")
+            else
+                Notify("Tu executor no permite copiar texto")
             end
+        end)
+        AddButton("🔄 Quitar selección", function()
+            SelectedGame = "Ninguno"
+            ShowPage("Ajustes del juego")
+            Notify("Selección limpiada")
+        end)
+        AddButton("📚 Abrir catálogo", function()
+            ShowPage("Todos los juegos")
+        end)
+
+    elseif pageName == "Ajustes del script" then
+        AddLabel("⚙️ PERSONALIZACIÓN DE MEGA HUB")
+
+        AddButton("🌑 Transparencia: " ..
+            math.floor(Settings.Transparency * 100) .. "%", function()
+            Settings.Transparency = Settings.Transparency + 0.1
+            if Settings.Transparency > 0.5 then
+                Settings.Transparency = 0
+            end
+            Main.BackgroundTransparency = Settings.Transparency
+            ShowPage("Ajustes del script")
+        end)
+
+        AddButton("📐 Tamaño compacto: " ..
+            (Settings.Compact and "ACTIVADO" or "DESACTIVADO"), function()
+            Settings.Compact = not Settings.Compact
+
+            if Settings.Compact then
+                Main.Size = UDim2.new(0.82, 0, 0.68, 0)
+                Main.Position = UDim2.new(0.09, 0, 0.16, 0)
+            else
+                Main.Size = UDim2.new(0.92, 0, 0.78, 0)
+                Main.Position = UDim2.new(0.04, 0, 0.11, 0)
+            end
+
+            ShowPage("Ajustes del script")
+        end)
+
+        AddButton("❄️ Nieve: " ..
+            (Settings.Snow and "ACTIVADA" or "DESACTIVADA"), function()
+            Settings.Snow = not Settings.Snow
+            SnowRunning = Settings.Snow
+            ShowPage("Ajustes del script")
+        end)
+
+        AddButton("✨ Animaciones: " ..
+            (Settings.Animations and "ACTIVADAS" or "DESACTIVADAS"), function()
+            Settings.Animations = not Settings.Animations
+            ShowPage("Ajustes del script")
+        end)
+
+        AddButton("🔔 Notificaciones: " ..
+            (Settings.Notifications and "ACTIVADAS" or "DESACTIVADAS"), function()
+            Settings.Notifications = not Settings.Notifications
+            ShowPage("Ajustes del script")
+        end)
+
+        AddButton("🔠 Tamaño de texto: " .. Settings.TextSize, function()
+            Settings.TextSize = Settings.TextSize + 1
+            if Settings.TextSize > 18 then
+                Settings.TextSize = 12
+            end
+            ShowPage("Ajustes del script")
+        end)
+
+        AddButton("🔵 Restablecer ajustes", function()
+            Settings.Transparency = 0.12
+            Settings.TextSize = 14
+            Settings.Compact = false
+            Settings.Animations = true
+            Settings.Snow = true
+            Settings.Notifications = true
+            SnowRunning = true
+
+            Main.BackgroundTransparency = Settings.Transparency
+            Main.Size = UDim2.new(0.92, 0, 0.78, 0)
+            Main.Position = UDim2.new(0.04, 0, 0.11, 0)
+
+            ShowPage("Ajustes del script")
+            Notify("Ajustes restablecidos")
+        end)
+
+    elseif pageName == "Favoritos" then
+        AddLabel("⭐ TUS JUEGOS FAVORITOS")
+
+        local count = 0
+        for gameName in pairs(Favorites) do
+            count = count + 1
+            AddGameCard(gameName)
         end
-        if obj:IsA("TextButton") and obj ~= CloseButton then
-            obj.BackgroundColor3 = CurrentAccent
+
+        if count == 0 then
+            AddLabel("Todavía no tienes favoritos.")
+            AddLabel("Pulsa la estrella de un juego para guardarlo.")
         end
-        if obj:IsA("UIStroke") then
-            obj.Color = CurrentAccent
-        end
+
+    elseif pageName == "Información" then
+        AddLabel("ℹ️ INFORMACIÓN")
+        AddLabel("MEGADIEGOOFICIAL HUB 7.7")
+        AddLabel("Edición especial de Navidad.")
+        AddLabel("Diseñado para una interfaz móvil.")
+        AddLabel("Creador: DIEGOTOPA865")
+        AddLabel("Plataformas: Android + iOS")
+        AddLabel("Los favoritos y ajustes se conservan durante esta sesión.")
+
+    elseif pageName == "Acerca de Mega" then
+        AddLabel("💙 ACERCA DE LOS SERVICIOS DE MEGA")
+        AddLabel("Bienvenido a los servicios de Mega.")
+        AddLabel("Mega ofrece una interfaz para consultar juegos y organizar favoritos.")
+        AddLabel("Puedes personalizar la apariencia desde Ajustes del script.")
+        AddLabel("Gracias por usar Mega Hub.")
+        AddLabel("CREADOR: DIEGOTOPA865")
+        AddButton("💙 Gracias por usar Mega", function()
+            Notify("¡Gracias por usar Mega Hub!")
+        end)
     end
 end
 
---========================================================
--- NIEVE NAVIDEÑA
---========================================================
+-- PESTAÑAS
+local Pages = {
+    "Inicio",
+    "Juegos populares",
+    "Juegos menos populares",
+    "Todos los juegos",
+    "Ajustes del juego",
+    "Ajustes del script",
+    "Favoritos",
+    "Información",
+    "Acerca de Mega"
+}
 
-local SnowContainer = Instance.new("Frame")
-SnowContainer.Name = "Snow"
-SnowContainer.Size = UDim2.fromScale(1, 1)
-SnowContainer.BackgroundTransparency = 1
-SnowContainer.ClipsDescendants = true
-SnowContainer.ZIndex = 30
-SnowContainer.Parent = Main
+for index, pageName in ipairs(Pages) do
+    local pageButton = Create("TextButton", {
+        Name = "Page_" .. index,
+        Size = UDim2.new(1, 0, 0, 42),
+        BackgroundColor3 = Colors.Background,
+        BackgroundTransparency = 0.05,
+        Text = pageName,
+        TextColor3 = Colors.White,
+        TextSize = 12,
+        Font = Enum.Font.GothamBold,
+        TextWrapped = true,
+        LayoutOrder = index
+    }, Sidebar)
 
-local SnowRunning = true
+    AddCorner(pageButton, 8)
+    AddStroke(pageButton, Colors.Blue, 1)
 
-local function MakeSnow()
-    if not Config.Snow or not Config.ShowDecorations then return end
-
-    local flake = Instance.new("TextLabel")
-    flake.BackgroundTransparency = 1
-    flake.Text = "❄"
-    flake.TextColor3 = Color3.fromRGB(210, 235, 255)
-    flake.TextTransparency = 0.2
-    flake.TextSize = math.random(12, 21)
-    flake.Size = UDim2.fromOffset(25, 25)
-    flake.Position = UDim2.new(math.random(), 0, -0.05, 0)
-    flake.ZIndex = 31
-    flake.Parent = SnowContainer
-
-    local duration = math.random(5, 10)
-    local targetX = math.clamp(flake.Position.X.Scale + math.random(-10, 10) / 100, 0, 1)
-    local tween = TweenService:Create(
-        flake,
-        TweenInfo.new(duration, Enum.EasingStyle.Linear),
-        {Position = UDim2.new(targetX, 0, 1.1, 0)}
-    )
-    tween:Play()
-    tween.Completed:Connect(function()
-        flake:Destroy()
+    pageButton.Activated:Connect(function()
+        ShowPage(pageName)
     end)
 end
 
-task.spawn(function()
-    while MainGui.Parent do
-        if Config.Snow and Config.ShowDecorations then
-            MakeSnow()
-        end
-        task.wait(0.35)
+-- BOTÓN FLOTANTE PARA ABRIR
+local FloatingButton = Create("TextButton", {
+    Name = "MegaOpenButton",
+    Size = UDim2.new(0, 52, 0, 52),
+    Position = UDim2.new(0, 12, 0.5, -26),
+    BackgroundColor3 = Colors.Blue,
+    Text = "M",
+    TextColor3 = Colors.White,
+    TextSize = 24,
+    Font = Enum.Font.GothamBold,
+    Visible = false,
+    ZIndex = 20
+}, ScreenGui)
+
+AddCorner(FloatingButton, 50)
+AddStroke(FloatingButton, Colors.Cyan, 2)
+
+FloatingButton.Activated:Connect(function()
+    Main.Visible = true
+    FloatingButton.Visible = false
+end)
+
+MinimizeButton.Activated:Connect(function()
+    Main.Visible = false
+    FloatingButton.Visible = true
+end)
+
+CloseButton.Activated:Connect(function()
+    ScreenGui:Destroy()
+end)
+
+-- ARRASTRAR VENTANA EN MÓVIL
+local dragging = false
+local dragInput
+local dragStart
+local startPosition
+
+Header.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.Touch
+        or input.UserInputType == Enum.UserInputType.MouseButton1 then
+
+        dragging = true
+        dragStart = input.Position
+        startPosition = Main.Position
+
+        input.Changed:Connect(function()
+            if input.UserInputState == Enum.UserInputState.End then
+                dragging = false
+            end
+        end)
     end
 end)
 
---========================================================
--- CONTROLES DE AJUSTES
---========================================================
-
-local function ClearContent()
-    for _, child in ipairs(ContentScroll:GetChildren()) do
-        if child ~= ContentLayout then child:Destroy() end
+Header.InputChanged:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.Touch
+        or input.UserInputType == Enum.UserInputType.MouseMovement then
+        dragInput = input
     end
-end
+end)
 
-local function AddTitle(text)
-    local title = NewText(ContentScroll, text, Config.TextSize + 3, CurrentAccent, 36)
-    title.Font = Enum.Font.GothamBlack
-end
+UserInputService.InputChanged:Connect(function(input)
+    if dragging and input == dragInput then
+        local delta = input.Position - dragStart
 
-local function AddInfo(title, description)
-    NewCard(ContentScroll, title, description)
-end
-
-local function AddAction(text, callback)
-    NewButton(ContentScroll, text, callback)
-end
-
-local function SetTransparency(value)
-    Config.Transparency = math.clamp(value, 0, 0.75)
-    Main.BackgroundTransparency = Config.Transparency
-    Notify("Transparencia: "..math.floor(Config.Transparency * 100).."%")
-end
-
-local function SetTextSize(value)
-    Config.TextSize = math.clamp(value, 10, 22)
-    ApplyAppearance()
-    Notify("Tamaño de texto actualizado")
-end
-
-local function SaveSettings()
-    SavedConfig = {}
-    for key, value in pairs(Config) do
-        SavedConfig[key] = value
+        Main.Position = UDim2.new(
+            startPosition.X.Scale,
+            startPosition.X.Offset + delta.X,
+            startPosition.Y.Scale,
+            startPosition.Y.Offset + delta.Y
+        )
     end
-    Notify("Configuración guardada durante esta sesión")
-end
+end)
 
-local function LoadSettings()
-    if next(SavedConfig) == nil then
-        Notify("Todavía no hay ajustes guardados")
-        return
-    end
-    for key, value in pairs(SavedConfig) do
-        Config[key] = value
-    end
-    ApplyAppearance()
-    Notify("Configuración cargada")
-end
+-- NIEVE NAVIDEÑA
+local SnowContainer = Create("Frame", {
+    Name = "SnowContainer",
+    Size = UDim2.new(1, 0, 1, 0),
+    BackgroundTransparency = 1,
+    ClipsDescendants = true,
+    ZIndex = 10
+}, Main)
 
-local function ToggleFavorite()
-    Favorites[CurrentPage] = not Favorites[CurrentPage]
-    Notify(Favorites[CurrentPage] and "Añadido a favoritos" or "Quitado de favoritos")
-end
-
---========================================================
--- CONTENIDO DE LAS PESTAÑAS
---========================================================
-
-local function BuildPage(page)
-    ClearContent()
-    CurrentPage = page
-    table.insert(History, page)
-
-    AddTitle("🎄 "..page)
-
-    if page == "Inicio de Mega" then
-        AddInfo("¡Bienvenido!", "Gracias por usar los servicios de Mega.")
-        AddInfo("Versión", "MEGADIEGOOFICIAL HUB 7.6 NAVIDAD")
-        AddInfo("Plataforma", "Interfaz adaptable para Android y iOS.")
-        AddInfo("Estado", "Interfaz cargada correctamente.")
-        AddAction("⭐ Añadir inicio a favoritos", ToggleFavorite)
-
-    elseif page == "Ajustes de Mega" or page == "Configuración avanzada de Mega" then
-        AddInfo("AJUSTES GENERALES", "Cambia la apariencia y el comportamiento de Mega.")
-
-        AddAction("🎨 Tema AZUL", function()
-            Config.Theme = "AZUL"
-            ApplyAppearance()
-            Notify("Tema azul activado")
-        end)
-
-        AddAction("💜 Tema MORADO", function()
-            Config.Theme = "MORADO"
-            ApplyAppearance()
-            Notify("Tema morado activado")
-        end)
-
-        AddAction("Transparencia -", function()
-            SetTransparency(Config.Transparency - 0.05)
-        end)
-
-        AddAction("Transparencia +", function()
-            SetTransparency(Config.Transparency + 0.05)
-        end)
-
-        AddAction("Texto pequeño", function() SetTextSize(11) end)
-        AddAction("Texto mediano", function() SetTextSize(14) end)
-        AddAction("Texto grande", function() SetTextSize(19) end)
-
-        AddAction("Activar / desactivar nieve", function()
-            Config.Snow = not Config.Snow
-            Notify(Config.Snow and "Nieve activada" or "Nieve desactivada")
-        end)
-
-        AddAction("Activar / desactivar animaciones", function()
-            Config.Animations = not Config.Animations
-            Notify(Config.Animations and "Animaciones activadas" or "Animaciones desactivadas")
-        end)
-
-        AddAction("Activar / desactivar notificaciones", function()
-            Config.Notifications = not Config.Notifications
-            print("Notificaciones: "..tostring(Config.Notifications))
-        end)
-
-        AddAction("Activar / desactivar decoraciones", function()
-            Config.ShowDecorations = not Config.ShowDecorations
-            SnowContainer.Visible = Config.ShowDecorations
-            Notify("Decoraciones actualizadas")
-        end)
-
-        AddAction("Modo compacto", function()
-            Config.Compact = not Config.Compact
-            Main.Size = Config.Compact and UDim2.new(0.94, 0, 0.68, 0)
-                or UDim2.new(0.94, 0, 0.82, 0)
-            Notify("Modo compacto actualizado")
-        end)
-
-mostrarInicio()
-       
-AddAction("Guardar ajustes", SaveSettings)
-        AddAction("Cargar a) loadstring(game:HttpGet("https://raw.g
-ithubusercontent.com/diegochavarriatrejo-dot/MegaDiegoficial-Hub/main/main.lua"))()
+task.spawn(function()
+    while ScreenGui.Parent do
+        if SnowRunning then
+            local flake = Create("TextLabel", {
+                Size = UDim2.new(0, 20, 0, 20),
+                Position = UDim2.new(math.ra)
+loadstring(game:HttpGet("https://raw.githubusercontent.com/diegochavarriatrejo-dot/MegaDiegoficial-Hub/main/main.lua"))()
