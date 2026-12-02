@@ -1,642 +1,678 @@
 
 --[[
 ========================================================
-       MEGADIEGOOFICIAL HUB 7.8 NAVIDAD
+       MEGADIEGOOFICIAL HUB 8.9 NAVIDAD
        CREADOR: DIEGOTOPA865
        PLATAFORMA: ANDROID + iOS
        64 PESTAÑAS
-       INTERFAZ AZUL NEON NAVIDEÑA
+       INTERFAZ NAVIDEÑA AZUL NEON
 ========================================================
 ]]
 
+-- SERVICIOS
 local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
-local UIS = game:GetService("UserInputService")
-local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local CoreGui = game:GetService("CoreGui")
 
 local Player = Players.LocalPlayer
-local PlayerGui = Player:WaitForChild("PlayerGui")
-
--- LIMPIAR VERSIÓN ANTERIOR
-local old = PlayerGui:FindFirstChild("MegaDiegoHub78")
-if old then old:Destroy() end
 
 -- CONFIGURACIÓN
-local Settings = {
+local CONFIG = {
+    Version = "8.9",
     Transparency = 0.12,
-    TextSize = 14,
-    Compact = false,
     Animations = true,
-    Snow = true,
     Notifications = true,
-    FloatingButton = true,
-    Theme = "AZUL NEON"
+    Sound = false,
+    Theme = "AZUL",
+    Toggles = {}
 }
 
-local Colors = {
+-- COLORES
+local COLORS = {
     Background = Color3.fromRGB(8, 10, 20),
     Panel = Color3.fromRGB(15, 20, 38),
-    Blue = Color3.fromRGB(0, 120, 255),
-    Cyan = Color3.fromRGB(0, 220, 255),
+    Blue = Color3.fromRGB(0, 110, 255),
+    Cyan = Color3.fromRGB(0, 210, 255),
     White = Color3.fromRGB(245, 250, 255),
-    Gray = Color3.fromRGB(160, 175, 195),
-    Green = Color3.fromRGB(50, 220, 130),
-    Red = Color3.fromRGB(255, 80, 90)
+    Gray = Color3.fromRGB(145, 155, 175),
+    Green = Color3.fromRGB(30, 210, 120),
+    Red = Color3.fromRGB(240, 65, 75)
 }
 
 -- 64 PESTAÑAS
-local Pages = {
+local PAGES = {
     "Inicio",
-    "Centro de servicios",
+    "Juegos populares",
+    "Juegos menos populares",
+    "Todos los juegos",
+    "Brookhaven",
+    "Blox Fruits",
+    "Adopt Me",
+    "Grow a Garden",
+    "Murder Mystery 2",
+    "RIVALS",
+    "DOORS",
+    "Dress to Impress",
+    "Blade Ball",
+    "Natural Disaster",
+    "Ajustes del juego",
+    "Ajustes del script",
+    "Favoritos",
+    "Buscador de juegos",
+    "Historial",
+    "Recomendaciones",
+    "Información",
+    "Servicios de Mega",
     "Acerca de Mega",
-    "Información general",
     "Novedades",
-    "Estado del servicio",
-    "Ayuda",
-    "Preguntas frecuentes",
-    "Soporte",
-    "Contacto",
-    "Guía de uso",
-    "Créditos",
-    "Ajustes principales",
-    "Apariencia",
-    "Tema de color",
-    "Transparencia",
-    "Tamaño de ventana",
-    "Modo compacto",
-    "Tamaño de texto",
-    "Animaciones",
-    "Efectos visuales",
-    "Nieve navideña",
-    "Notificaciones",
-    "Sonidos de interfaz",
-    "Idioma",
-    "Accesibilidad",
-    "Contraste",
-    "Rendimiento",
-    "Uso de memoria",
-    "Optimización visual",
-    "Controles táctiles",
-    "Gestos",
-    "Botón flotante",
-    "Ventana principal",
-    "Posición de ventana",
-    "Restablecer diseño",
-    "Guardar configuración",
-    "Cargar configuración",
-    "Perfil local",
-    "Preferencias",
-    "Privacidad",
-    "Permisos",
-    "Seguridad",
-    "Diagnóstico",
-    "Comprobar interfaz",
-    "Estado de conexión",
-    "Prueba de botones",
-    "Prueba de texto",
-    "Prueba de colores",
-    "Centro de ayuda",
-    "Consejos",
-    "Atajos",
     "Actualizaciones",
-    "Versión instalada",
-    "Historial de versiones",
-    "Avisos",
+    "Ayuda",
+    "Controles",
+    "Interfaz",
+    "Temas",
+    "Colores",
+    "Transparencia",
+    "Animaciones",
+    "Notificaciones",
+    "Sonido",
+    "Accesibilidad",
+    "Rendimiento",
+    "Dispositivo",
+    "Pantalla",
+    "Idioma",
+    "Privacidad",
+    "Seguridad",
+    "Configuración general",
+    "Guardar configuración",
+    "Restablecer configuración",
+    "Créditos",
+    "Creador",
     "Comunidad",
-    "Servicios Mega",
-    "Herramientas Mega",
+    "YouTube",
+    "TikTok",
+    "GitHub",
+    "Eventos",
+    "Navidad",
+    "Regalos",
+    "Copos de nieve",
+    "Luces navideñas",
+    "Árbol de Navidad",
     "Personalización",
-    "Panel rápido",
-    "Información del creador",
-    "Agradecimientos",
+    "Mis opciones",
+    "Herramientas",
+    "Prueba de controles",
+    "Estado del menú",
+    "Soporte",
+    "Acerca del Hub",
     "Salir"
 }
 
 -- DESCRIPCIONES
-local Descriptions = {
-    ["Inicio"] = "Bienvenido a la nueva versión 7.8 de Mega Hub.",
-    ["Centro de servicios"] = "Accede a los diferentes servicios disponibles de Mega.",
-    ["Acerca de Mega"] = "Conoce los servicios, objetivos y características de Mega.",
-    ["Información general"] = "Información general de la interfaz y sus funciones.",
-    ["Novedades"] = "Consulta las novedades de esta versión.",
-    ["Estado del servicio"] = "Estado local de los componentes de la interfaz.",
-    ["Ayuda"] = "Encuentra orientación para utilizar Mega Hub.",
-    ["Preguntas frecuentes"] = "Respuestas a preguntas habituales.",
-    ["Soporte"] = "Información para solicitar asistencia.",
-    ["Contacto"] = "Información de contacto del proyecto.",
-    ["Guía de uso"] = "Guía básica para navegar por las pestañas.",
-    ["Créditos"] = "Créditos del proyecto Mega Hub.",
-    ["Ajustes principales"] = "Controla las preferencias principales.",
-    ["Apariencia"] = "Personaliza el aspecto de la ventana.",
-    ["Tema de color"] = "Consulta el tema azul neón de Mega.",
-    ["Transparencia"] = "Modifica la transparencia de la ventana.",
-    ["Tamaño de ventana"] = "Controla el tamaño de la interfaz.",
-    ["Modo compacto"] = "Activa una ventana de tamaño reducido.",
-    ["Tamaño de texto"] = "Cambia el tamaño de las letras.",
-    ["Animaciones"] = "Activa o desactiva las animaciones.",
-    ["Efectos visuales"] = "Configura los efectos de la interfaz.",
-    ["Nieve navideña"] = "Controla el efecto de nieve navideña.",
-    ["Notificaciones"] = "Configura los avisos de Mega.",
-    ["Sonidos de interfaz"] = "Preferencias de sonido de la interfaz.",
-    ["Idioma"] = "Idioma de los textos de Mega.",
-    ["Accesibilidad"] = "Opciones para facilitar la navegación.",
-    ["Contraste"] = "Consulta las opciones de contraste.",
-    ["Rendimiento"] = "Información del rendimiento visual.",
-    ["Uso de memoria"] = "Información de uso de recursos.",
-    ["Optimización visual"] = "Opciones para simplificar los efectos.",
-    ["Controles táctiles"] = "Controles adaptados a pantallas táctiles.",
-    ["Gestos"] = "Información de gestos de navegación.",
-    ["Botón flotante"] = "Controla el botón flotante de Mega.",
-    ["Ventana principal"] = "Opciones de la ventana principal.",
-    ["Posición de ventana"] = "Información para mover la ventana.",
-    ["Restablecer diseño"] = "Restaura el diseño inicial.",
-    ["Guardar configuración"] = "Consulta las preferencias actuales.",
-    ["Cargar configuración"] = "Restaura los valores predeterminados.",
-    ["Perfil local"] = "Información del perfil de esta sesión.",
-    ["Preferencias"] = "Resumen de las preferencias de usuario.",
-    ["Privacidad"] = "Información sobre el funcionamiento local.",
-    ["Permisos"] = "Información sobre permisos de interfaz.",
-    ["Seguridad"] = "Información de seguridad del proyecto.",
-    ["Diagnóstico"] = "Consulta el diagnóstico de la interfaz.",
-    ["Comprobar interfaz"] = "Comprueba que la ventana siga activa.",
-    ["Estado de conexión"] = "Estado de los componentes locales.",
-    ["Prueba de botones"] = "Prueba los botones de demostración.",
-    ["Prueba de texto"] = "Comprueba la visualización del texto.",
-    ["Prueba de colores"] = "Muestra los colores del tema.",
-    ["Centro de ayuda"] = "Acceso a información de ayuda.",
-    ["Consejos"] = "Consejos para navegar por Mega.",
-    ["Atajos"] = "Información sobre controles disponibles.",
-    ["Actualizaciones"] = "Información de la versión instalada.",
-    ["Versión instalada"] = "MEGADIEGOOFICIAL HUB 7.8.",
-    ["Historial de versiones"] = "Versión anterior: 7.7. Versión actual: 7.8.",
-    ["Avisos"] = "Avisos generales de Mega Hub.",
-    ["Comunidad"] = "Información de la comunidad del proyecto.",
-    ["Servicios Mega"] = "Consulta los servicios de Mega.",
-    ["Herramientas Mega"] = "Herramientas de personalización de interfaz.",
-    ["Personalización"] = "Personaliza la presentación de Mega.",
-    ["Panel rápido"] = "Acceso rápido a los ajustes principales.",
-    ["Información del creador"] = "Creador: DIEGOTOPA865.",
-    ["Agradecimientos"] = "Gracias por utilizar los servicios de Mega.",
-    ["Salir"] = "Cierra Mega Hub."
+local DESCRIPTIONS = {
+    ["Inicio"] = "Bienvenido a MEGADIEGOOFICIAL HUB 8.9.",
+    ["Juegos populares"] = "Explora una lista de juegos populares de Roblox.",
+    ["Juegos menos populares"] = "Descubre otros juegos para explorar.",
+    ["Todos los juegos"] = "Consulta las categorías de juegos disponibles.",
+    ["Ajustes del juego"] = "Opciones informativas para organizar tu experiencia.",
+    ["Ajustes del script"] = "Personaliza el funcionamiento de la interfaz.",
+    ["Favoritos"] = "Tu espacio para organizar tus juegos favoritos.",
+    ["Servicios de Mega"] = "Información sobre los servicios de Mega.",
+    ["Acerca de Mega"] = "MEGADIEGOOFICIAL es un proyecto creado por DIEGOTOPA865.",
+    ["Navidad"] = "¡Disfruta de la decoración navideña!",
+    ["Créditos"] = "Creador: DIEGOTOPA865.",
+    ["Acerca del Hub"] = "MEGADIEGOOFICIAL HUB versión 8.9."
 }
 
--- CREAR OBJETOS
-local function Create(className, props, parent)
-    local obj = Instance.new(className)
-    for k, v in pairs(props or {}) do
-        obj[k] = v
+-- FUNCIONES GENERALES
+local function create(class, properties, parent)
+    local object = Instance.new(class)
+    for property, value in pairs(properties) do
+        object[property] = value
     end
-    obj.Parent = parent
-    return obj
+    object.Parent = parent
+    return object
 end
 
-local function Corner(obj, radius)
-    Create("UICorner", {
-        CornerRadius = UDim.new(0, radius or 9)
-    }, obj)
+local function corner(object, radius)
+    create("UICorner", {
+        CornerRadius = UDim.new(0, radius or 10)
+    }, object)
 end
 
-local function Stroke(obj, color, thickness)
-    Create("UIStroke", {
-        Color = color or Colors.Blue,
-        Thickness = thickness or 1
-    }, obj)
+local function stroke(object, color, thickness)
+    create("UIStroke", {
+        Color = color or COLORS.Cyan,
+        Thickness = thickness or 1,
+        Transparency = 0.15
+    }, object)
 end
 
--- PANTALLA
-local ScreenGui = Create("ScreenGui", {
-    Name = "MegaDiegoHub78",
-    ResetOnSpawn = false,
-    IgnoreGuiInset = true,
-    ZIndexBehavior = Enum.ZIndexBehavior.Sibling
-}, PlayerGui)
+local function notify(message)
+    if not CONFIG.Notifications then return end
+    pcall(function()
+        game:GetService("StarterGui"):SetCore("SendNotification", {
+            Title = "MEGADIEGOOFICIAL 8.9",
+            Text = message,
+            Duration = 3
+        })
+    end)
+end
 
 -- CARGA
-local Loading = Create("Frame", {
-    Size = UDim2.fromScale(1, 1),
-    BackgroundColor3 = Colors.Background,
-    BorderSizePixel = 0,
-    ZIndex = 100
+local oldGui
+pcall(function()
+    oldGui = CoreGui:FindFirstChild("MegaDiegoHub89")
+    if oldGui then oldGui:Destroy() end
+end)
+
+local ScreenGui = create("ScreenGui", {
+    Name = "MegaDiegoHub89",
+    ResetOnSpawn = false,
+    ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+}, CoreGui)
+
+local Loading = create("Frame", {
+    Size = UDim2.new(0, 300, 0, 130),
+    Position = UDim2.new(0.5, -150, 0.5, -65),
+    BackgroundColor3 = COLORS.Background,
+    BackgroundTransparency = 0.05
 }, ScreenGui)
+corner(Loading, 14)
+stroke(Loading, COLORS.Cyan, 2)
 
-local LoadingTitle = Create("TextLabel", {
-    Size = UDim2.new(1, 0, 0, 55),
-    Position = UDim2.new(0, 0, 0.32, 0),
+create("TextLabel", {
+    Size = UDim2.new(1, 0, 0, 40),
     BackgroundTransparency = 1,
-    Text = "🎄 MEGADIEGOOFICIAL 7.8",
-    TextColor3 = Colors.White,
-    TextSize = 22,
+    Text = "🎄 MEGADIEGOOFICIAL 8.9",
+    TextColor3 = COLORS.White,
     Font = Enum.Font.GothamBold,
-    ZIndex = 101
+    TextSize = 17
 }, Loading)
 
-local LoadingStatus = Create("TextLabel", {
-    Size = UDim2.new(1, 0, 0, 30),
-    Position = UDim2.new(0, 0, 0.43, 0),
-    BackgroundTransparency = 1,
-    Text = "CARGANDO...",
-    TextColor3 = Colors.Cyan,
-    TextSize = 15,
-    Font = Enum.Font.GothamBold,
-    ZIndex = 101
+local LoadBarBack = create("Frame", {
+    Size = UDim2.new(0.85, 0, 0, 13),
+    Position = UDim2.new(0.075, 0, 0.55, 0),
+    BackgroundColor3 = COLORS.Panel
 }, Loading)
+corner(LoadBarBack, 8)
 
-local BarBack = Create("Frame", {
-    Size = UDim2.new(0.72, 0, 0, 15),
-    Position = UDim2.new(0.14, 0, 0.51, 0),
-    BackgroundColor3 = Colors.Panel,
-    BorderSizePixel = 0,
-    ZIndex = 101
-}, Loading)
-Corner(BarBack, 10)
-
-local Bar = Create("Frame", {
+local LoadBar = create("Frame", {
     Size = UDim2.new(0, 0, 1, 0),
-    BackgroundColor3 = Colors.Cyan,
-    BorderSizePixel = 0,
-    ZIndex = 102
-}, BarBack)
-Corner(Bar, 10)
+    BackgroundColor3 = COLORS.Cyan
+}, LoadBarBack)
+corner(LoadBar, 8)
 
-local Percent = Create("TextLabel", {
-    Size = UDim2.new(1, 0, 0, 30),
-    Position = UDim2.new(0, 0, 0.55, 0),
+local LoadText = create("TextLabel", {
+    Size = UDim2.new(1, 0, 0, 25),
+    Position = UDim2.new(0, 0, 0.72, 0),
     BackgroundTransparency = 1,
-    Text = "0%",
-    TextColor3 = Colors.White,
-    TextSize = 15,
-    Font = Enum.Font.GothamBold,
-    ZIndex = 101
+    Text = "CARGANDO... 0%",
+    TextColor3 = COLORS.White,
+    Font = Enum.Font.Gotham,
+    TextSize = 13
 }, Loading)
 
 for i = 1, 100 do
-    Bar.Size = UDim2.new(i / 100, 0, 1, 0)
-    Percent.Text = i .. "%"
-    task.wait(0.025)
+    LoadBar.Size = UDim2.new(i / 100, 0, 1, 0)
+    LoadText.Text = "CARGANDO... " .. i .. "%"
+    task.wait(0.015)
 end
 
-LoadingStatus.Text = "¡MEGA CARGADO!"
-
-task.wait(0.4)
+task.wait(0.3)
 Loading:Destroy()
 
 -- VENTANA PRINCIPAL
-local Main = Create("Frame", {
+local Main = create("Frame", {
     Name = "Main",
-    Size = UDim2.new(0.94, 0, 0.80, 0),
-    Position = UDim2.new(0.03, 0, 0.10, 0),
-    BackgroundColor3 = Colors.Background,
-    BackgroundTransparency = Settings.Transparency,
-    BorderSizePixel = 0,
+    Size = UDim2.new(0.92, 0, 0.78, 0),
+    Position = UDim2.new(0.04, 0, 0.11, 0),
+    BackgroundColor3 = COLORS.Background,
+    BackgroundTransparency = CONFIG.Transparency,
     ClipsDescendants = true
 }, ScreenGui)
+corner(Main, 14)
+stroke(Main, COLORS.Blue, 2)
 
-Corner(Main, 15)
-Stroke(Main, Colors.Blue, 2)
-
--- ENCABEZADO
-local Header = Create("Frame", {
-    Size = UDim2.new(1, 0, 0, 52),
-    BackgroundColor3 = Colors.Panel,
-    BorderSizePixel = 0
+-- CABECERA
+local Header = create("Frame", {
+    Size = UDim2.new(1, 0, 0, 48),
+    BackgroundColor3 = COLORS.Panel,
+    BackgroundTransparency = 0.05
 }, Main)
 
-local Title = Create("TextLabel", {
-    Size = UDim2.new(0.70, 0, 1, 0),
-    Position = UDim2.new(0, 10, 0, 0),
+local HeaderTitle = create("TextLabel", {
+    Size = UDim2.new(0.7, 0, 1, 0),
+    Position = UDim2.new(0, 12, 0, 0),
     BackgroundTransparency = 1,
-    Text = "🎄 MEGADIEGOOFICIAL 7.8",
-    TextColor3 = Colors.White,
-    TextSize = 16,
+    Text = "🎄 MEGADIEGOOFICIAL HUB 8.9",
+    TextColor3 = COLORS.White,
+    TextSize = 15,
     Font = Enum.Font.GothamBold,
     TextXAlignment = Enum.TextXAlignment.Left
 }, Header)
 
-local Minimize = Create("TextButton", {
-    Size = UDim2.new(0, 35, 0, 32),
-    Position = UDim2.new(1, -80, 0.5, -16),
-    BackgroundColor3 = Colors.Blue,
+local Minimize = create("TextButton", {
+    Size = UDim2.new(0, 38, 0, 32),
+    Position = UDim2.new(1, -88, 0, 8),
+    BackgroundColor3 = COLORS.Blue,
     Text = "—",
-    TextColor3 = Colors.White,
-    TextSize = 19,
-    Font = Enum.Font.GothamBold
+    TextColor3 = COLORS.White,
+    Font = Enum.Font.GothamBold,
+    TextSize = 20
 }, Header)
-Corner(Minimize, 8)
+corner(Minimize, 8)
 
-local Close = Create("TextButton", {
-    Size = UDim2.new(0, 35, 0, 32),
-    Position = UDim2.new(1, -40, 0.5, -16),
-    BackgroundColor3 = Colors.Red,
+local Close = create("TextButton", {
+    Size = UDim2.new(0, 38, 0, 32),
+    Position = UDim2.new(1, -44, 0, 8),
+    BackgroundColor3 = COLORS.Red,
     Text = "X",
-    TextColor3 = Colors.White,
-    TextSize = 16,
-    Font = Enum.Font.GothamBold
+    TextColor3 = COLORS.White,
+    Font = Enum.Font.GothamBold,
+    TextSize = 16
 }, Header)
-Corner(Close, 8)
-
--- NOTIFICACIONES
-local function Notify(message)
-    if not Settings.Notifications then return end
-
-    local notification = Create("TextLabel", {
-        Size = UDim2.new(0.78, 0, 0, 42),
-        Position = UDim2.new(0.11, 0, 0.04, 0),
-        BackgroundColor3 = Colors.Panel,
-        Text = tostring(message),
-        TextColor3 = Colors.White,
-        TextSize = Settings.TextSize,
-        Font = Enum.Font.GothamBold,
-        TextWrapped = true,
-        ZIndex = 90
-    }, ScreenGui)
-
-    Corner(notification, 9)
-    Stroke(notification, Colors.Cyan, 1)
-
-    task.delay(2.5, function()
-        if notification.Parent then
-            notification:Destroy()
-        end
-    end)
-end
+corner(Close, 8)
 
 -- MENÚ LATERAL
-local Sidebar = Create("ScrollingFrame", {
-    Size = UDim2.new(0.34, 0, 1, -60),
-    Position = UDim2.new(0, 0, 0, 57),
-    BackgroundColor3 = Colors.Panel,
-    BackgroundTransparency = 0.08,
+local Side = create("ScrollingFrame", {
+    Size = UDim2.new(0.34, 0, 1, -58),
+    Position = UDim2.new(0, 5, 0, 53),
+    BackgroundColor3 = COLORS.Panel,
+    BackgroundTransparency = 0.12,
     BorderSizePixel = 0,
     ScrollBarThickness = 3,
-    ScrollBarImageColor3 = Colors.Cyan,
-    AutomaticCanvasSize = Enum.AutomaticSize.Y,
+    ScrollBarImageColor3 = COLORS.Cyan,
     CanvasSize = UDim2.new(0, 0, 0, 0)
 }, Main)
+corner(Side, 9)
 
-Create("UIListLayout", {
+local SideLayout = create("UIListLayout", {
     Padding = UDim.new(0, 5),
     SortOrder = Enum.SortOrder.LayoutOrder
-}, Sidebar)
+}, Side)
 
-Create("UIPadding", {
+create("UIPadding", {
     PaddingTop = UDim.new(0, 7),
     PaddingLeft = UDim.new(0, 5),
-    PaddingRight = UDim.new(0, 5),
-    PaddingBottom = UDim.new(0, 8)
-}, Sidebar)
+    PaddingRight = UDim.new(0, 5)
+}, Side)
 
--- PANEL DE CONTENIDO
-local Content = Create("Frame", {
-    Size = UDim2.new(0.66, -4, 1, -60),
-    Position = UDim2.new(0.34, 4, 0, 57),
-    BackgroundTransparency = 1,
-    BorderSizePixel = 0
+-- CONTENIDO
+local Content = create("Frame", {
+    Size = UDim2.new(0.64, -5, 1, -58),
+    Position = UDim2.new(0.35, 2, 0, 53),
+    BackgroundColor3 = COLORS.Panel,
+    BackgroundTransparency = 0.12
 }, Main)
+corner(Content, 9)
 
-local PageTitle = Create("TextLabel", {
-    Size = UDim2.new(1, -10, 0, 38),
-    Position = UDim2.new(0, 5, 0, 0),
+local PageTitle = create("TextLabel", {
+    Size = UDim2.new(1, -20, 0, 42),
+    Position = UDim2.new(0, 10, 0, 5),
     BackgroundTransparency = 1,
     Text = "INICIO",
-    TextColor3 = Colors.Cyan,
-    TextSize = 16,
+    TextColor3 = COLORS.Cyan,
+    TextSize = 18,
     Font = Enum.Font.GothamBold,
-    TextXAlignment = Enum.TextXAlignment.Left,
-    TextWrapped = true
+    TextXAlignment = Enum.TextXAlignment.Left
 }, Content)
 
-local PageScroll = Create("ScrollingFrame", {
-    Size = UDim2.new(1, -8, 1, -43),
-    Position = UDim2.new(0, 4, 0, 41),
+local PageDescription = create("TextLabel", {
+    Size = UDim2.new(1, -20, 0, 65),
+    Position = UDim2.new(0, 10, 0, 48),
+    BackgroundTransparency = 1,
+    Text = "Bienvenido a MEGADIEGOOFICIAL HUB 8.9.",
+    TextColor3 = COLORS.White,
+    TextSize = 13,
+    Font = Enum.Font.Gotham,
+    TextWrapped = true,
+    TextXAlignment = Enum.TextXAlignment.Left,
+    TextYAlignment = Enum.TextYAlignment.Top
+}, Content)
+
+local Options = create("ScrollingFrame", {
+    Size = UDim2.new(1, -16, 1, -125),
+    Position = UDim2.new(0, 8, 0, 115),
     BackgroundTransparency = 1,
     BorderSizePixel = 0,
     ScrollBarThickness = 3,
-    ScrollBarImageColor3 = Colors.Cyan,
-    AutomaticCanvasSize = Enum.AutomaticSize.Y,
+    ScrollBarImageColor3 = COLORS.Cyan,
     CanvasSize = UDim2.new(0, 0, 0, 0)
 }, Content)
 
-Create("UIListLayout", {
+local OptionLayout = create("UIListLayout", {
     Padding = UDim.new(0, 7),
     SortOrder = Enum.SortOrder.LayoutOrder
-}, PageScroll)
+}, Options)
 
-Create("UIPadding", {
+create("UIPadding", {
     PaddingTop = UDim.new(0, 5),
-    PaddingBottom = UDim.new(0, 12)
-}, PageScroll)
+    PaddingBottom = UDim.new(0, 8)
+}, Options)
 
--- ELEMENTOS DE PÁGINA
-local function ClearPage()
-    for _, child in ipairs(PageScroll:GetChildren()) do
-        if child:IsA("GuiObject")
-            and child.Name ~= "UIListLayout"
-            and child.Name ~= "UIPadding" then
+local function clearOptions()
+    for _, child in ipairs(Options:GetChildren()) do
+        if child:IsA("GuiObject") and child ~= OptionLayout then
             child:Destroy()
         end
     end
 end
 
-local function AddLabel(message)
-    local label = Create("TextLabel", {
-        Size = UDim2.new(1, -5, 0, 48),
-        BackgroundTransparency = 1,
-        Text = tostring(message),
-        TextColor3 = Colors.White,
-        TextSize = Settings.TextSize,
+local function addInfo(text)
+    local label = create("TextLabel", {
+        Size = UDim2.new(1, -8, 0, 55),
+        BackgroundColor3 = COLORS.Background,
+        BackgroundTransparency = 0.15,
+        Text = text,
+        TextColor3 = COLORS.White,
+        TextSize = 13,
         Font = Enum.Font.Gotham,
-        TextWrapped = true,
-        TextXAlignment = Enum.TextXAlignment.Left
-    }, PageScroll)
-    return label
+        TextWrapped = true
+    }, Options)
+    corner(label, 8)
 end
 
-local function AddButton(message, callback)
-    local button = Create("TextButton", {
-        Size = UDim2.new(1, -5, 0, 43),
-        BackgroundColor3 = Colors.Panel,
-        BackgroundTransparency = 0.03,
-        Text = tostring(message),
-        TextColor3 = Colors.White,
-        TextSize = Settings.TextSize,
-        Font = Enum.Font.GothamBold,
-        TextWrapped = true
-    }, PageScroll)
-
-    Corner(button, 9)
-    Stroke(button, Colors.Blue, 1)
-
-    button.Activated:Connect(function()
-        if callback then callback() end
-    end)
-
+local function addButton(text, callback)
+    local button = create("TextButton", {
+        Size = UDim2.new(1, -8, 0, 39),
+        BackgroundColor3 = COLORS.Blue,
+        Text = text,
+        TextColor3 = COLORS.White,
+        TextSize = 13,
+        Font = Enum.Font.GothamBold
+    }, Options)
+    corner(button, 8)
+    button.MouseButton1Click:Connect(callback)
     return button
 end
 
-local ShowPage
+local function addToggle(name, defaultValue, callback)
+    local enabled = CONFIG.Toggles[name]
+    if enabled == nil then
+        enabled = defaultValue or false
+    end
 
--- AJUSTES FUNCIONALES
-local function ShowSettings()
-    AddLabel("⚙️ PERSONALIZA TU MEGA HUB")
+    local button = create("TextButton", {
+        Size = UDim2.new(1, -8, 0, 39),
+        BackgroundColor3 = enabled and COLORS.Green or COLORS.Blue,
+        TextColor3 = COLORS.White,
+        TextSize = 12,
+        Font = Enum.Font.GothamBold
+    }, Options)
+    corner(button, 8)
 
-    AddButton("🌑 Transparencia: " ..
-        math.floor(Settings.Transparency * 100) .. "%", function()
-        Settings.Transparency = Settings.Transparency + 0.1
-        if Settings.Transparency > 0.5 then
-            Settings.Transparency = 0
-        end
-        Main.BackgroundTransparency = Settings.Transparency
-        ShowPage("Ajustes principales")
-    end)
+    local function refresh()
+        button.Text = name .. " : " .. (enabled and "ACTIVADO" or "DESACTIVADO")
+        button.BackgroundColor3 = enabled and COLORS.Green or COLORS.Blue
+        CONFIG.Toggles[name] = enabled
+    end
 
-    AddButton("📐 Modo compacto: " ..
-        (Settings.Compact and "ACTIVADO" or "DESACTIVADO"), function()
-        Settings.Compact = not Settings.Compact
-        if Settings.Compact then
-            Main.Size = UDim2.new(0.84, 0, 0.68, 0)
-            Main.Position = UDim2.new(0.08, 0, 0.16, 0)
-        else
-            Main.Size = UDim2.new(0.94, 0, 0.80, 0)
-            Main.Position = UDim2.new(0.03, 0, 0.10, 0)
-        end
-        ShowPage("Ajustes principales")
-    end)
+    refresh()
 
-    AddButton("❄️ Nieve: " ..
-        (Settings.Snow and "ACTIVADA" or "DESACTIVADA"), function()
-        Settings.Snow = not Settings.Snow
-        ShowPage("Ajustes principales")
-    end)
-
-    AddButton("✨ Animaciones: " ..
-        (Settings.Animations and "ACTIVADAS" or "DESACTIVADAS"), function()
-        Settings.Animations = not Settings.Animations
-        ShowPage("Ajustes principales")
-    end)
-
-    AddButton("🔔 Notificaciones: " ..
-        (Settings.Notifications and "ACTIVADAS" or "DESACTIVADAS"), function()
-        Settings.Notifications = not Settings.Notifications
-        ShowPage("Ajustes principales")
-    end)
-
-    AddButton("🔠 Tamaño del texto: " .. Settings.TextSize, function()
-        Settings.TextSize = Settings.TextSize + 1
-        if Settings.TextSize > 18 then Settings.TextSize = 12 end
-        ShowPage("Ajustes principales")
-    end)
-
-    AddButton("🔵 Restablecer ajustes", function()
-        Settings.Transparency = 0.12
-        Settings.TextSize = 14
-        Settings.Compact = false
-        Settings.Animations = true
-        Settings.Snow = true
-        Settings.Notifications = true
-
-        Main.BackgroundTransparency = Settings.Transparency
-        Main.Size = UDim2.new(0.94, 0, 0.80, 0)
-        Main.Position = UDim2.new(0.03, 0, 0.10, 0)
-
-        ShowPage("Ajustes principales")
-        Notify("Ajustes restablecidos")
+    button.MouseButton1Click:Connect(function()
+        enabled = not enabled
+        refresh()
+        if callback then callback(enabled) end
     end)
 end
 
--- MOSTRAR PÁGINAS
-ShowPage = function(pageName)
-    if pageName == "Salir" then
-        ScreenGui:Destroy()
-        return
-    end
-
+-- CONTENIDO DE CADA PÁGINA
+local function showPage(pageName)
     PageTitle.Text = string.upper(pageName)
-    ClearPage()
+    PageDescription.Text = DESCRIPTIONS[pageName] or
+        ("Sección " .. pageName .. " de MEGADIEGOOFICIAL HUB 8.9.")
 
-    AddLabel("💙 " .. pageName)
-    AddLabel(Descriptions[pageName] or "Servicio de Mega Hub.")
-    AddLabel("MEGADIEGOOFICIAL HUB 7.8")
-    AddLabel("CREADOR: DIEGOTOPA865")
-    AddLabel("PLATAFORMA: ANDROID + iOS")
+    clearOptions()
 
     if pageName == "Inicio" then
-        AddLabel("🎄 ¡BIENVENIDO A MEGA!")
-        AddLabel("❄️ Edición especial azul neón.")
-        AddLabel("64 pestañas disponibles.")
-        AddLabel("Estado: INTERFAZ CARGADA")
-        AddButton("⚙️ Abrir ajustes", function()
-            ShowPage("Ajustes principales")
-        end)
-        AddButton("💙 Acerca de Mega", function()
-            ShowPage("Acerca de Mega")
+        addInfo("🎄 ¡Bienvenido! Gracias por usar MEGADIEGOOFICIAL HUB.")
+        addInfo("Versión: 8.9 NAVIDAD")
+        addInfo("Creador: DIEGOTOPA865")
+        addInfo("Plataforma: Android + iOS")
+        addInfo("Pestañas disponibles: 64")
+        addButton("VER SERVICIOS DE MEGA", function()
+            showPage("Servicios de Mega")
         end)
 
-    elseif pageName == "Ajustes principales"
-        or pageName == "Apariencia"
-        or pageName == "Personalización"
-        or pageName == "Panel rápido" then
+    elseif pageName == "Juegos populares" then
+        for _, gameName in ipairs({
+            "Brookhaven", "Blox Fruits", "Adopt Me",
+            "Grow a Garden", "Murder Mystery 2",
+            "RIVALS", "DOORS", "Dress to Impress",
+            "Blade Ball", "Natural Disaster Survival"
+        }) do
+            addButton("🎮 " .. gameName, function()
+                notify("Juego seleccionado: " .. gameName)
+            end)
+        end
 
-        ShowSettings()
+    elseif pageName == "Juegos menos populares" then
+        for _, gameName in ipairs({
+            "Epic Minigames", "Work at a Pizza Place",
+            "Tower of Hell", "Fishing Simulator",
+            "Speed Run 4", "Hide and Seek Extreme"
+        }) do
+            addButton("🎮 " .. gameName, function()
+                notify("Seleccionaste " .. gameName)
+            end)
+        end
+
+    elseif pageName == "Todos los juegos" or pageName == "Buscador de juegos" then
+        addInfo("Usa las pestañas de juegos para explorar las categorías disponibles.")
+        addButton("JUEGOS POPULARES", function()
+            showPage("Juegos populares")
+        end)
+        addButton("JUEGOS MENOS POPULARES", function()
+            showPage("Juegos menos populares")
+        end)
+
+    elseif pageName == "Brookhaven"
+        or pageName == "Blox Fruits"
+        or pageName == "Adopt Me"
+        or pageName == "Grow a Garden"
+        or pageName == "Murder Mystery 2"
+        or pageName == "RIVALS"
+        or pageName == "DOORS"
+        or pageName == "Dress to Impress"
+        or pageName == "Blade Ball"
+        or pageName == "Natural Disaster" then
+
+        addInfo("Juego seleccionado: " .. pageName)
+        addInfo("Esta sección contiene información y opciones de interfaz.")
+        addToggle("Mostrar información del juego", true)
+        addToggle("Recordar juego seleccionado", false)
+
+    elseif pageName == "Ajustes del juego" then
+        addToggle("Mostrar nombre del juego", true)
+        addToggle("Mostrar información", true)
+        addToggle("Notificaciones del juego", true)
+
+    elseif pageName == "Ajustes del script" then
+        addToggle("Animaciones", CONFIG.Animations, function(value)
+            CONFIG.Animations = value
+        end)
+        addToggle("Notificaciones", CONFIG.Notifications, function(value)
+            CONFIG.Notifications = value
+        end)
+        addToggle("Sonido", CONFIG.Sound, function(value)
+            CONFIG.Sound = value
+        end)
+
+    elseif pageName == "Favoritos" then
+        addInfo("Tus favoritos se pueden organizar desde las secciones de juegos.")
+        addButton("IR A JUEGOS POPULARES", function()
+            showPage("Juegos populares")
+        end)
+
+    elseif pageName == "Servicios de Mega" then
+        addInfo("💙 MEGA ofrece una interfaz para organizar tus opciones.")
+        addInfo("🎮 Secciones de juegos")
+        addInfo("⚙️ Ajustes de interfaz")
+        addInfo("🎄 Personalización navideña")
+        addInfo("📱 Diseño para dispositivos móviles")
+
+    elseif pageName == "Acerca de Mega" then
+        addInfo("MEGADIEGOOFICIAL es un proyecto de DIEGOTOPA865.")
+        addInfo("Su objetivo es ofrecer un menú organizado y personalizable.")
+
+    elseif pageName == "Créditos" or pageName == "Creador" then
+        addInfo("CREADOR: DIEGOTOPA865")
+        addInfo("PROYECTO: MEGADIEGOOFICIAL HUB")
+        addInfo("VERSIÓN: 8.9 NAVIDAD")
+
+    elseif pageName == "YouTube" then
+        addInfo("YouTube: Diego Topa 865")
+        addButton("COPIAR NOMBRE DEL CANAL", function()
+            if setclipboard then
+                pcall(setclipboard, "Diego Topa 865")
+                notify("Nombre copiado")
+            else
+                notify("Copia el nombre: Diego Topa 865")
+            end
+        end)
+
+    elseif pageName == "TikTok" then
+        addInfo("TikTok: Diegotopa865oficial")
+
+    elseif pageName == "GitHub" then
+        addInfo("Repositorio de MegaDiegoOficial Hub:")
+        addInfo("github.com/diegochavarriatrejo-dot/MegaDiegoficial-Hub")
+
+    elseif pageName == "Temas" or pageName == "Colores" then
+        addButton("TEMA AZUL NEÓN", function()
+            Main.BackgroundColor3 = COLORS.Background
+            notify("Tema azul seleccionado")
+        end)
+        addButton("TEMA NAVIDAD", function()
+            Main.BackgroundColor3 = Color3.fromRGB(12, 20, 35)
+            notify("Tema navideño seleccionado")
+        end)
 
     elseif pageName == "Transparencia" then
-        AddButton("Cambiar transparencia", function()
-            Settings.Transparency = (Settings.Transparency + 0.1) % 0.6
-            Main.BackgroundTransparency = Settings.Transparency
-            Notify("Transparencia actualizada")
-            ShowPage(pageName)
+        addButton("TRANSPARENCIA BAJA", function()
+            Main.BackgroundTransparency = 0.05
+        end)
+        addButton("TRANSPARENCIA MEDIA", function()
+            Main.BackgroundTransparency = 0.15
+        end)
+        addButton("TRANSPARENCIA ALTA", function()
+            Main.BackgroundTransparency = 0.30
         end)
 
-    elseif pageName == "Tamaño de texto" then
-        AddButton("Aumentar tamaño", function()
-            Settings.TextSize = math.min(Settings.TextSize + 1, 20)
-            ShowPage(pageName)
-        end)
-        AddButton("Reducir tamaño", function()
-            Settings.TextSize = math.max(Settings.TextSize - 1, 10)
-            ShowPage(pageName)
+    elseif pageName == "Interfaz" then
+        addToggle("Mostrar interfaz", true, function(value)
+            Main.Visible = value
         end)
 
-    elseif pageName == "Nieve navideña" then
-        AddButton("Activar / desactivar nieve", function()
-            Settings.Snow = not Settings.Snow
-            Notify(Settings.Snow and "Nieve activada" or "Nieve desactivada")
-            ShowPage(pageName)
+    elseif pageName == "Pantalla" then
+        addInfo("La interfaz se adapta al tamaño de pantalla disponible.")
+        addToggle("Ajuste móvil", true)
+
+    elseif pageName == "Idioma" then
+        addInfo("Idioma actual: ESPAÑOL")
+        addButton("ESPAÑOL", function()
+            notify("Español seleccionado")
         end)
 
-    elseif pageName == "Notificaciones" then
-        AddButton("Activar / desactivar avisos", function()
-            Settings.Notifications = not Settings.Notifications
-            ShowPage(pageName)
-            Notify("Preferencia actualizada")
+    elseif pageName == "Guardar configuración" then
+        addInfo("Los ajustes permanecen activos mientras el menú esté abierto.")
+        addButton("CONFIRMAR CONFIGURACIÓN", function()
+            notify("Configuración confirmada")
         end)
 
-    elseif pageName == "Animaciones" then
-        AddButton("Activar / desactivar animaciones", function()
-            Settings.Animations = not Settings.Animations
-            ShowPage(pageName)
+    elseif pageName == "Restablecer configuración" then
+        addButton("RESTABLECER AJUSTES", function()
+            CONFIG.Toggles = {}
+            CONFIG.Animations = true
+            CONFIG.Notifications = true
+            CONFIG.Sound = false
+            notify("Ajustes restablecidos")
+            showPage(pageName)
         end)
 
-    elseif pageName == "Modo compacto" then
-        AddButton("Cambiar modo compacto", function()
-            Settings.Compact = not Settings.Compact
-            Main.Size = Settings.Compact
-                and UDim2.new(0.84, 0, 0.68, 0)
-                or UDim2.new(0.94, 0, 0.80, 0)
-            ShowPage(pageName)
+    elseif pageName == "Controles" or pageName == "Prueba de controles" then
+        addInfo("Prueba los botones de esta sección.")
+        addButton("PROBAR BOTÓN", function()
+            notify("¡El botón funciona!")
+        end)
+        addToggle("Prueba de interruptor", false)
+
+    elseif pageName == "Estado del menú" then
+        addInfo("Estado: ACTIVO")
+        addInfo("Versión: 8.9")
+        addInfo("Pestañas: " .. #PAGES)
+
+    elseif pageName == "Salir" then
+        addButton("CERRAR MEGADIEGOOFICIAL HUB", function()
+            ScreenGui:Destroy()
         end)
 
-    elseif pageName == "Comprobar interfaz"
-        or pageName == "Diagnóstico"
-        or pageName == "Estado del servicio" then
-
-        AddButton("🔍 Ejecutar comprobación", function()
-            local ok = ScreenGui.Parent ~= nil
-            Notify(ok and "Interfaz funcionando" or "Error de interfaz")
+    else
+        addInfo("Sección: " .. pageName)
+        addInfo("Personaliza las opciones disponibles.")
+        addToggle("Activar opción de " .. pageName, false)
+        addToggle("Mostrar información", true)
+        addButton("CONFIRMAR", function()
+            notify("Opción confirmada")
         end)
+    end
 
-    elseif pageName == "Prueba de botones" then
-        AddButton("Probar botón azul", function()
-            Notify("¡Botón funcionando!")
-        end)
+    task.defer(function()
+        Options.CanvasSize = UDim2.new(0, 0, 0, OptionLayout.AbsoluteContentSize.Y + 15)
+    end)
+end
 
-    elseif pageName == "Prueba de co
+-- CREAR LAS 64 PESTAÑAS
+for index, pageName in ipairs(PAGES) do
+    local tab = create("TextButton", {
+        Name = "Tab" .. index,
+        Size = UDim2.new(1, -3, 0, 34),
+        BackgroundColor3 = COLORS.Background,
+        BackgroundTransparency = 0.1,
+        Text = string.format("%02d  %s", index, pageName),
+        TextColor3 = COLORS.White,
+        TextSize = 11,
+        Font = Enum.Font.GothamBold,
+        TextWrapped = true,
+        LayoutOrder = index
+    }, Side)
+    corner(tab, 7)
+
+    tab.MouseButton1Click:Connect(function()
+        showPage(pageName)
+    end)
+end
+
+SideLayout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
+    Side.CanvasSize = UDim2.new(0, 0, 0, SideLayout.AbsoluteContentSize.Y + 15)
+end)
+
+-- MINIMIZAR Y CERRAR
+local minimized = false
+
+Minimize.MouseButton1Click:Connect(function()
+    minimized = not minimized
+    Side.Visible = not minimized
+    Content.Visible = not minimized
+    Main.Size = minimized
+        and UDim2.new(0.92, 0, 0, 48)
+        or UDim2.new(0.92, 0, 0.78, 0)
+    Minimize.Text = minimized and "+" or "—"
+end)
+
+Close.MouseButton1Click:Connect(function()
+    ScreenGui:Destroy()
+    notify("¡Gracias por usar Mega!")
+end)
+
+-- MOVER VENTANA CON EL DEDO
+local dragging = false
+local dragStart
+local startPosition
+mostrarInicio()
+Header.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.Touch
+        or input.UserInputType == Enum.UserInputType.MouseButton1 then
+        dragging = true
+        dragStart =
